@@ -1,0 +1,41 @@
+kullan "dogrulama" dg olarak
+
+işlev test_bagimsiz_denetleyiciler()
+    doğrula(dg.eposta_mı("ali.veli+test@ornek.com.tr"), "Geçerli e-posta kabul edilmeli.")
+    doğrula(değil dg.eposta_mı("ali@.com") ve değil dg.eposta_mı("ali..veli@ornek.com"), "Bozuk e-posta reddedilmeli.")
+
+    doğrula(dg.url_mi("https://github.com/muratboy/petek") ve dg.url_mi("http://localhost:3000/test"), "Geçerli URL kabul edilmeli.")
+    doğrula(değil dg.url_mi("https://") ve değil dg.url_mi("http://bos luk.com"), "Bozuk URL reddedilmeli.")
+
+    doğrula(dg.tckn_geçerli_mi("10000000146"), "Geçerli TCKN kabul edilmeli.")
+    doğrula(değil dg.tckn_geçerli_mi("10000000147") ve değil dg.tckn_geçerli_mi("12345"), "Hatalı TCKN reddedilmeli.")
+
+    doğrula(dg.iban_tr_mi("TR33 0006 1005 1978 6457 8413 26"), "Geçerli TR IBAN kabul edilmeli.")
+    doğrula(dg.iban_tr_mi("tr330006100519786457841326"), "Boşluksuz küçük harfli IBAN kabul edilmeli.")
+    doğrula(değil dg.iban_tr_mi("TR33 0006 1005 1978 6457 8413 27"), "Sağlama hanesi bozuk IBAN reddedilmeli.")
+    doğrula(değil dg.iban_tr_mi("DE33 0006 1005 1978 6457 8413 26"), "TR dışı IBAN reddedilmeli.")
+
+işlev test_dogrulayici_basarili_ve_hatali()
+    d = dg.Doğrulayıcı()
+    doğrula(d.zorunlu_metin("ad", "Ada"), "Zorunlu metin geçmeli.")
+    doğrula(d.metin_uzunluk("ad", "Ada", 3, 20), "Uzunluk geçmeli.")
+    doğrula(d.tam_aralık("seviye", 12, 1, 100), "Sınır içi tam sayı geçmeli.")
+    doğrula(d.gerçek_aralık("ses", 0.75, 0.0, 1.0), "Ses seviyesi geçmeli.")
+    doğrula(d.pozitif("hiz", 120.0), "Pozitif hız geçmeli.")
+    doğrula(d.seçenek("kip", "zor", ["kolay", "orta", "zor"]), "İzinli seçenek geçmeli.")
+    doğrula(d.liste_uzunluk("etiketler", ["ilk", "ikinci"], 1, 5), "Liste uzunluğu geçmeli.")
+    doğrula(d.geçerli_mi() ve d.hata_sayısı() == 0, "Geçerli formda hata olmamalı.")
+
+    h = dg.Doğrulayıcı()
+    h.zorunlu_metin("ad", "  ")
+    h.eposta("eposta", "yanlis")
+    h.url("site", "dosya://yerel")
+    h.tckn("kimlik", "10000000149")
+    h.iban_tr("iban", "TR000000000000000000000000")
+    h.tam_aralık("yas", -3, 0, 120)
+    h.kural("sifre", yanlış, "Şifre en az bir rakam içermeli.")
+    doğrula(değil h.geçerli_mi() ve h.hata_sayısı() == 7, "7 hata kaydedilmeli.")
+    doğrula(uzunluk(h.alan_hataları("eposta")) == 1, "E-posta alanı 1 hata içermeli.")
+    doğrula(içerir_mi(h.özet(), "- sifre: Şifre en az bir rakam içermeli."), "Özet raporu alan mesajını içermeli.")
+    h.temizle()
+    doğrula(h.geçerli_mi(), "Temizleme sonrası hata kalmamalı.")

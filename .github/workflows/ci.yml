@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sinav:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Petek dilini indir
+        uses: actions/checkout@v4
+        with:
+          repository: muratboy/petek
+          path: .petek
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Derleyici kütüphanelerini kur
+        run: sudo apt-get update && sudo apt-get install -y libmpdec-dev libgc-dev
+
+      - name: Birim sınavları (yorumlayıcı)
+        env:
+          PETEK_YOL: .
+        run: python3 .petek/ana.py test
+
+      - name: Birim sınavları (--hızlı)
+        env:
+          PETEK_YOL: .
+        run: python3 .petek/ana.py test --hızlı
+
+      - name: Statik denetim (petek denetle)
+        env:
+          PETEK_YOL: .
+        run: python3 .petek/ana.py denetle rastgele fizik2d zamanlayici durum_makinesi kayit izgara2d olay_veriyolu metin_araclari istatistik veri_yapilari renk tarih_saat matris graf geometri2d ifade_cozucu dogrulama komut_satiri sifreleme csv_araclari tests ornekler
+
+      - name: Örnek programlar (yorumlayıcı, --hızlı ve yerel derleme eşliği)
+        env:
+          PETEK_YOL: .
+        run: |
+          python3 .petek/ana.py ornekler/kutuphane_dogrulama.bal > /tmp/yor.txt
+          python3 .petek/ana.py --hızlı ornekler/kutuphane_dogrulama.bal > /tmp/hizli.txt
+          python3 .petek/ana.py derle ornekler/kutuphane_dogrulama.bal -o /tmp/kutup_dec
+          /tmp/kutup_dec > /tmp/dec.txt
+          python3 .petek/ana.py derle --hızlı-gerçek ornekler/kutuphane_dogrulama.bal -o /tmp/kutup_dbl
+          /tmp/kutup_dbl > /tmp/dbl.txt
+          diff -u /tmp/yor.txt /tmp/hizli.txt
+          diff -u /tmp/yor.txt /tmp/dec.txt
+          diff -u /tmp/yor.txt /tmp/dbl.txt
+          python3 .petek/ana.py derle --hızlı-gerçek ornekler/veri_analizi_raporu.bal -o /tmp/veri_raporu
+          /tmp/veri_raporu
+          python3 .petek/ana.py derle --hızlı-gerçek ornekler/rota_ve_takvim.bal -o /tmp/rota_takvim
+          /tmp/rota_takvim
+          python3 .petek/ana.py derle --hızlı-gerçek ornekler/oyun_dongusu.bal -o /tmp/oyun_dongusu
+          /tmp/oyun_dongusu

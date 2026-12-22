@@ -1,0 +1,13 @@
+# Derlenmiş ikili ve ara dosyalar
+*.c
+*.o
+*.s
+*.out
+tests/test_*
+!tests/*.bal
+
+# Sistem / editör
+.DS_Store
+__pycache__/
+*.pyc
+.vscode/

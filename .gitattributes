@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.bal text eol=lf
+*.csv text eol=lf
