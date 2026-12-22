@@ -1,3 +1,7 @@
+# Petek kaynak dosyaları (.bal) Ballerina olarak sınıflandırılmasın
+*.bal linguist-detectable=false
+*.bal linguist-language=Text
+
 * text=auto eol=lf
 *.bal text eol=lf
 *.csv text eol=lf
