@@ -1,7 +1,8 @@
-# Tüm 20 kütüphanenin (rastgele, fizik2d, zamanlayici, durum_makinesi, kayit, izgara2d,
+# Tüm 23 kütüphanenin (rastgele, fizik2d, zamanlayici, durum_makinesi, kayit, izgara2d,
 # olay_veriyolu, metin_araclari, istatistik, veri_yapilari, renk, tarih_saat, matris,
-# graf, geometri2d, ifade_cozucu, dogrulama, komut_satiri, sifreleme, csv_araclari)
-# 5 Petek motorunda eşlik doğrulaması
+# graf, geometri2d, ifade_cozucu, dogrulama, komut_satiri, sifreleme, csv_araclari,
+# json_araclari, desen_esleme, goruntu_olcum)
+# Petek motorlarında eşlik doğrulaması
 kullan "rastgele" r olarak
 kullan "fizik2d" f olarak
 kullan "zamanlayici" z olarak
@@ -22,6 +23,9 @@ kullan "dogrulama" dg olarak
 kullan "komut_satiri" ks olarak
 kullan "sifreleme" sf olarak
 kullan "csv_araclari" csv olarak
+kullan "json_araclari" js olarak
+kullan "desen_esleme" de olarak
+kullan "goruntu_olcum" go olarak
 
 # 1. rastgele
 u0 = r.Üreteç()
@@ -154,6 +158,9 @@ yaz("renk:", altin.onaltılık(), geri_r == altin, yuvarla(rn.Renk(0, 0, 0).kont
 bugun = ts.iso_çöz("2026-12-21")
 saat1 = ts.saat_çöz("23:50:30")
 yaz("tarih:", bugun.uzun_türkçe(), bugun.gün_ekle(11).iso(), ts.Tarih(2024, 1, 31).ay_ekle(1).iso(), saat1.saniye_ekle(900).metne(), ts.süre_biçimle(3665), ts.günlük_seri_güncelle("2026-12-20", "2026-12-21", 6))
+# bugün() saate bağlı: motorlar farklı anlarda çalıştığından yalnız saatten bağımsız özellikleri yazılır
+bugun_yerel = ts.bugün()
+yaz("bugün:", ts.geçerli_tarih_mi(bugun_yerel.yıl, bugun_yerel.ay, bugun_yerel.gün), uzunluk(bugun_yerel.iso()))
 
 # 13. matris
 mat_a = mt.listeden_matris([[2.0, 1.0, -1.0], [-3.0, -1.0, 2.0], [-2.0, 1.0, 2.0]])
@@ -207,8 +214,9 @@ yaz("cli:", ks_s.bayrak_mı("ayrıntılı"), ks_s.tam_seçenek("limit"), ks_s.ko
 
 # 19. sifreleme
 sf_b64 = sf.base64_kodla("Petek & Arı")
+sf_b64u = sf.base64url_bayt_kodla([251, 255, 191])
 sf_vig = sf.vigenere_şifrele("Merhaba", "Petek")
-yaz("sifre:", sf.crc32("123456789"), sf.fnv1a("foobar"), sf_b64, sf.base64_çöz(sf_b64) == "Petek & Arı", sf.url_çöz(sf.url_kodla("İstanbul 2026")), sf.vigenere_çöz(sf_vig, "Petek"))
+yaz("sifre:", sf.crc32("123456789"), sf.fnv1a("foobar"), sf.sha256("abc"), sf_b64, sf_b64u, sf.base64_çöz(sf_b64) == "Petek & Arı", sf.url_çöz(sf.url_kodla("İstanbul 2026")), sf.vigenere_çöz(sf_vig, "Petek"))
 
 # 20. csv_araclari
 işlev _csv_filtre(satir)
@@ -216,3 +224,19 @@ işlev _csv_filtre(satir)
 csv_t = csv.tablo_çöz("ad,sehir,puan\n\"Yılmaz, Ali\",Ankara,95\nEce,Ankara,70\nCan,İzmir,85")
 csv_s = csv_t.süz(_csv_filtre).sırala_sütun("puan", sayısal: doğru, ters: doğru)
 yaz("csv:", csv_s.satır_sayısı(), csv_s.al(0, "ad"), csv_t.sayım_grupla("sehir")["Ankara"], csv_t.toplam_grupla("sehir", "puan")["Ankara"])
+
+# 21. json_araclari
+js_kok = js.json_ayrıştır("{{\"sehir\":\"İstanbul\",\"puanlar\":[10,20],\"bos\":{{}}}}")
+yaz("json:", js.yol_al(js_kok, "sehir").metin_al(), js.yol_al(js_kok, "puanlar.1").tam_al(), js.json_yaz(js_kok, doğru, -1, ",", ":"), js.json_yaz(js_kok, yanlış, 0))
+yaz("json sayı:", js.json_ayrıştır("0.3").sayı_al() == 0.3, js.json_ayrıştır("-123.456").sayı_al() == -123.456, js.json_ayrıştır("1.5e-7").sayı_al() == 0.00000015, js.json_yaz(js_kok, öğe_ayracı: ","))
+
+# 22. desen_esleme
+de_d = de.derle("^export\\s+(const|function)\\s+(\\w+)", doğru)
+de_src = "export const A = 1;\nexport function f() {{}}"
+yaz("desen:", de_d.tüm_grupları_bul(de_src), de_d.değiştir("\\1 \\2", de_src), de.tümünü_bul("<.*?>", "<a><b>"))
+yaz("desen boş eşleşme:", de.değiştir("^|,", "<\\0>", ",a,b"), de.tümünü_bul("\\b|\\w+", "ab"))
+
+# 23. goruntu_olcum
+go_a = [100, 120, 140, 255, 50, 60, 70, 255]
+go_b = [101, 120, 139, 255, 50, 61, 70, 255]
+yaz("goruntu:", yuvarla(go.mse_piksel(go_a, go_b, 2, 1), 4), yuvarla(go.psnr_piksel(go_a, go_b, 2, 1), 2), yuvarla(go.ssim_piksel(go_a, go_b, 2, 1, 4, 4, doğru), 6))

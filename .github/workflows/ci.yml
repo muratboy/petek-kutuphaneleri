@@ -39,7 +39,7 @@ jobs:
       - name: Statik denetim (petek denetle)
         env:
           PETEK_YOL: .
-        run: python3 .petek/ana.py denetle rastgele fizik2d zamanlayici durum_makinesi kayit izgara2d olay_veriyolu metin_araclari istatistik veri_yapilari renk tarih_saat matris graf geometri2d ifade_cozucu dogrulama komut_satiri sifreleme csv_araclari tests ornekler
+        run: python3 .petek/ana.py denetle rastgele fizik2d zamanlayici durum_makinesi kayit izgara2d olay_veriyolu metin_araclari istatistik veri_yapilari renk tarih_saat matris graf geometri2d ifade_cozucu dogrulama komut_satiri sifreleme csv_araclari json_araclari desen_esleme goruntu_olcum tests ornekler
 
       - name: Örnek programlar (yorumlayıcı, --hızlı ve yerel derleme eşliği)
         env:
