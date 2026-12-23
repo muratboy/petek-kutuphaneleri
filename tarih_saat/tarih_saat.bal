@@ -223,6 +223,10 @@ işlev iso_çöz(metin_deger)
     değişken g = _tam_coz(parcalar[2], "gün")
     döndür Tarih(y, a, g)
 
+işlev bugün()
+    # zaman() yerel tarih ve saati "YYYY-AA-GG SS:DD:SS" biçiminde verir; ilk 10 karakter bugünün ISO tarihidir
+    döndür iso_çöz(zaman()[0:10])
+
 kalıp Saat:
     saat = 0
     dakika = 0

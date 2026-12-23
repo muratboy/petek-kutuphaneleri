@@ -12,6 +12,7 @@ yaz(bugun.uzun_türkçe())                  # 21 Aralık 2026 Pazartesi
 yaz("Yarın:", bugun.gün_ekle(1).iso())    # 2026-12-22
 yaz("Süre:", ts.süre_biçimle(3665))       # 1 sa 01 dk 05 sn
 yaz("Yeni seri:", ts.günlük_seri_güncelle("2026-12-20", "2026-12-21", 4))  # 5
+yaz("Bugün:", ts.bugün().uzun_türkçe())   # ör. 23 Aralık 2026 Çarşamba
 ```
 
 ## API Özeti
@@ -32,5 +33,6 @@ yaz("Yeni seri:", ts.günlük_seri_güncelle("2026-12-20", "2026-12-21", 4))  # 
 - `gün_sayısına(yıl, ay, gün)`, `gün_sayısından(seri)`.
 - `haftanın_günü(yıl, ay, gün)`, `gün_adı(indeks)`, `gün_kısa_adı(indeks)`, `ay_adı(ay)`, `ay_kısa_adı(ay)`.
 - `iso_çöz(metin)`, `saat_çöz(metin)`.
+- `bugün()` — bilgisayarın yerel saatine göre bugünün `Tarih`'i (`zaman()`'ın tarih kısmı).
 - `süre_biçimle(saniye)`, `kronometre_biçimle(saniye)`.
 - `ardışık_gün_mü(önceki, sonraki)`, `günlük_seri_güncelle(son_tarih_iso, bugün_iso, mevcut_seri)`.

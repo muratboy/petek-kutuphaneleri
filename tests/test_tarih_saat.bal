@@ -52,6 +52,15 @@ işlev test_saat_sure_ve_gunluk_seri()
     doğrula(ts.günlük_seri_güncelle("2026-12-21", "2026-12-21", 7) == 7, "Aynı gün seriyi korumalı.")
     doğrula(ts.günlük_seri_güncelle("2026-12-18", "2026-12-21", 7) == 1, "Atlanan gün seriyi sıfırlamalı.")
 
+işlev test_bugun()
+    # Ölçümler arasında gece yarısı geçebilir: bugün() iki ölçümden birinin tarihine eşit olmalı
+    değişken once = zaman()[0:10]
+    değişken b = ts.bugün()
+    değişken sonra = zaman()[0:10]
+    doğrula(b.iso() == once veya b.iso() == sonra, "bugün() yerel tarihi vermeli: " + b.iso())
+    doğrula(ts.geçerli_tarih_mi(b.yıl, b.ay, b.gün), "bugün() geçerli bir tarih olmalı.")
+    doğrula(ts.günlük_seri_güncelle(b.gün_ekle(-1).iso(), b.iso(), 3) == 4, "Dünden bugüne seri artmalı.")
+
 işlev test_gecersiz_tarih_hata()
     değişken yakalandi = yanlış
     dene:
