@@ -3,6 +3,10 @@ kullan "sifreleme" sf olarak
 işlev test_ozet_vektorleri()
     doğrula(sf.crc32("") == "00000000", "Boş CRC32 00000000 olmalı.")
     doğrula(sf.crc32("123456789") == "cbf43926", "Standart CRC32 test vektörü eşleşmeli.")
+    doğrula(sf.crc32_bayt([]) == "00000000" ve sf.crc32_bayt(baytlar("123456789")) == "cbf43926", "Bayt CRC32 test vektörü eşleşmeli.")
+    doğrula(sf.crc32_ogg([]) == "00000000", "Boş Ogg CRC32 00000000 olmalı.")
+    doğrula(sf.crc32_ogg_sayı(baytlar("123456789")) == 2309065087 ve sf.crc32_ogg(baytlar("123456789")) == "89a1897f", "Ogg CRC32 test vektörü eşleşmeli.")
+    doğrula(sf.crc32_ogg(baytlar("OggS")) == "5fb0a94f" ve sf.crc32_ogg([0, 127, 128, 255]) == "6801c2d1", "Ogg CRC32 ham bayt vektörleri eşleşmeli.")
     doğrula(sf.fnv1a("") == "811c9dc5", "Boş FNV-1a 811c9dc5 olmalı.")
     doğrula(sf.fnv1a("foobar") == "bf9cf968", "Standart FNV-1a test vektörü eşleşmeli.")
     doğrula(sf.djb2("") == "00001505" ve sf.djb2("petek") != sf.djb2("peten"), "DJB2 farklı girdilerde ayrışmalı.")
@@ -33,3 +37,51 @@ işlev test_egitim_sifreleri()
     anahtar = [171, 205]
     sifreli = sf.xor_bayt(veri, anahtar)
     doğrula(sifreli != veri ve sf.xor_bayt(sifreli, anahtar) == veri, "XOR tersinir olmalı.")
+
+işlev test_base64url_ve_hatalar()
+    # 0xFB 0xFF 0xBF -> standart Base64 "+/+/", Base64url "-_-_"
+    ozel = [251, 255, 191]
+    doğrula(sf.base64_bayt_kodla(ozel) == "+/+/", "Standart Base64 + ve / kullanmalı.")
+    doğrula(sf.base64url_bayt_kodla(ozel) == "-_-_", "Base64url - ve _ kullanmalı.")
+    doğrula(sf.base64url_bayt_çöz("-_-_") == ozel, "Base64url bayt çözme tutmalı.")
+
+    # Dolgusuz ve dolgulu Base64url gidiş-dönüşü
+    doğrula(sf.base64url_bayt_kodla([251]) == "-w", "1 bayt dolgusuz Base64url yanlış.")
+    doğrula(sf.base64url_bayt_kodla([251], doğru) == "-w==", "1 bayt dolgulu Base64url yanlış.")
+    doğrula(sf.base64url_bayt_kodla([251, 255]) == "-_8", "2 bayt dolgusuz Base64url yanlış.")
+    doğrula(sf.base64url_bayt_kodla([251, 255], doğru) == "-_8=", "2 bayt dolgulu Base64url yanlış.")
+    doğrula(sf.base64url_bayt_çöz("-w") == [251], "Dolgusuz 2 karakter Base64url çözülmeli.")
+    doğrula(sf.base64url_bayt_çöz("-w==") == [251], "Dolgulu 2 karakter Base64url çözülmeli.")
+    doğrula(sf.base64url_bayt_çöz("-_8") == [251, 255], "Dolgusuz 3 karakter Base64url çözülmeli.")
+    doğrula(sf.base64url_çöz(sf.base64url_kodla("Türkçe & URL? 2026")) == "Türkçe & URL? 2026", "Metin Base64url gidiş-dönüşü tutmalı.")
+
+    # Base64url standart '+' karakterini reddetmeli
+    değişken yakalandi = yanlış
+    dene
+        sf.base64url_bayt_çöz("+/+/")
+    yakala h
+        yakalandi = doğru
+    doğrula(yakalandi, "Base64url '+'/'/' karakterlerini reddetmeli.")
+
+işlev test_sha256_vektorleri()
+    # NIST FIPS 180-4 standart test vektörleri
+    doğrula(sf.sha256("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "Boş SHA-256 yanlış.")
+    doğrula(sf.sha256("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "abc SHA-256 yanlış.")
+    doğrula(sf.sha256("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq") == "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1", "56 baytlık (2 bloklu) SHA-256 yanlış.")
+    doğrula(sf.sha256("abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu") == "cf5b16a778af8380036ce59e7b0492370b249b11e8f07a51afac45037afee9d1", "112 baytlık SHA-256 yanlış.")
+    # İkili bayt listesi (0x00..0xFF)
+    doğrula(sf.sha256_bayt([]) == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "Boş bayt SHA-256 yanlış.")
+    doğrula(sf.sha256_bayt([0, 127, 128, 255]) == "89273d2f70b93285bb7ddb4bcee86a5347ca7159352e3cbdd20c23e9d1e507d3", "Ham bayt SHA-256 yanlış.")
+    # 55 ve 64 bayt blok sınırları
+    değişken b55 = []
+    değişken i = 0
+    iken i < 55
+        b55.ekle(97)
+        i += 1
+    doğrula(sf.sha256_bayt(b55) == "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318", "55 bayt sınır SHA-256 yanlış.")
+    değişken b64 = []
+    i = 0
+    iken i < 64
+        b64.ekle(97)
+        i += 1
+    doğrula(sf.sha256_bayt(b64) == "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb", "64 bayt sınır SHA-256 yanlış.")
