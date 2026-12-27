@@ -33,6 +33,7 @@ Petek'in tarayıcıdaki oyun alanı `kullan` ile dosya yükleyemez; orada deneme
 | **json_araclari** | [`json_araclari/`](json_araclari/README.md) | RFC 8259 uyumlu saf `.bal` JSON ayrıştırıcı/yazıcı (`json_ayrıştır`, `json_yaz`), derleme uyumlu `JsonDüğüm`, anahtar sırası koruma ve nokta yol sorgusu (`yol_al`). |
 | **desen_esleme** | [`desen_esleme/`](desen_esleme/README.md) | Geri izlemeli düzenli ifade (regex) motoru: `^`/`$` (`çok_satır`), sınıflar, yakalayan/yakalamayan gruplar, seçenek, açgözlü/tembel nicelikleyiciler, `ara`, `baştan_eşle`, `tümünü_bul`, `eşleşmeleri_gez`, `değiştir`. |
 | **goruntu_olcum** | [`goruntu_olcum/`](goruntu_olcum/README.md) | Düz piksel tamponları üzerinde görüntü kalite ölçümleri: tek ve çok kanallı `mse_kanal`, `psnr_kanal`, `mse_piksel`, `psnr_piksel`, blok tabanlı `ssim_kanal` ve alfa ön-çarpım destekli `ssim_piksel`. |
+| **goruntu_isleme** | [`goruntu_isleme/`](goruntu_isleme/README.md) | Düz piksel tamponlarında kırpma, kanal ve alfa işlemleri, Pillow ile bayt bayt aynı `yeniden_boyutla` (Lanczos, bikübik, doğrusal), maske işlemleri ve beyaz zeminden dekupe (`beyaz_zemini_kaldır`). |
 
 ## Kurulum ve Kullanım
 
@@ -70,7 +71,7 @@ Aynı klasör yapısı olmadan tek dosya kullanmak istersen ilgili `.bal` dosyas
 
 ## Örnekler
 
-- [`ornekler/kutuphane_dogrulama.bal`](ornekler/kutuphane_dogrulama.bal): 23 kütüphanenin tamamını birlikte çalıştırarak yorumlayıcı, `--hızlı`, `petek derle` ve `petek derle --hızlı-gerçek` çıktı eşliğini doğrular.
+- [`ornekler/kutuphane_dogrulama.bal`](ornekler/kutuphane_dogrulama.bal): 24 kütüphanenin tamamını birlikte çalıştırarak yorumlayıcı, `--hızlı`, `petek derle` ve `petek derle --hızlı-gerçek` çıktı eşliğini doğrular.
 - [`ornekler/veri_analizi_raporu.bal`](ornekler/veri_analizi_raporu.bal): `komut_satiri`, `csv_araclari`, `istatistik`, `veri_yapilari`, `renk`, `metin_araclari` ve `sifreleme` kütüphaneleriyle uçtan uca CLI + CSV analizi ve bütünlük raporu üretir.
 - [`ornekler/rota_ve_takvim.bal`](ornekler/rota_ve_takvim.bal): `tarih_saat`, `matris`, `graf`, `geometri2d`, `ifade_cozucu` ve `dogrulama` kütüphanelerini takvim serisi, doğrusal sistem, en kısa rota, 2B zarf, dinamik formül ve form doğrulaması üzerinde birleştirir.
 - [`ornekler/oyun_dongusu.bal`](ornekler/oyun_dongusu.bal): `rastgele`, `fizik2d`, `zamanlayici`, `durum_makinesi`, `kayit`, `izgara2d` ve `olay_veriyolu` ile genel 2B oyun ve simülasyon altyapısını gösterir.
@@ -85,7 +86,7 @@ PETEK_YOL=. petek derle --hızlı-gerçek ornekler/veri_analizi_raporu.bal -o /t
 ```bash
 PETEK_YOL=. petek test
 PETEK_YOL=. petek test --hızlı
-PETEK_YOL=. petek denetle rastgele fizik2d zamanlayici durum_makinesi kayit izgara2d olay_veriyolu metin_araclari istatistik veri_yapilari renk tarih_saat matris graf geometri2d ifade_cozucu dogrulama komut_satiri sifreleme csv_araclari json_araclari desen_esleme goruntu_olcum tests ornekler
+PETEK_YOL=. petek denetle rastgele fizik2d zamanlayici durum_makinesi kayit izgara2d olay_veriyolu metin_araclari istatistik veri_yapilari renk tarih_saat matris graf geometri2d ifade_cozucu dogrulama komut_satiri sifreleme csv_araclari json_araclari desen_esleme goruntu_olcum goruntu_isleme tests ornekler
 ```
 
 Depodan kurulu olmayan bir Petek kopyası kullanıyorsan `petek` yerine `python3 /yol/petek/ana.py` yazabilirsin.

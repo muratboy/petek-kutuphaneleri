@@ -1,7 +1,7 @@
-# Tüm 23 kütüphanenin (rastgele, fizik2d, zamanlayici, durum_makinesi, kayit, izgara2d,
+# Tüm 24 kütüphanenin (rastgele, fizik2d, zamanlayici, durum_makinesi, kayit, izgara2d,
 # olay_veriyolu, metin_araclari, istatistik, veri_yapilari, renk, tarih_saat, matris,
 # graf, geometri2d, ifade_cozucu, dogrulama, komut_satiri, sifreleme, csv_araclari,
-# json_araclari, desen_esleme, goruntu_olcum)
+# json_araclari, desen_esleme, goruntu_olcum, goruntu_isleme)
 # Petek motorlarında eşlik doğrulaması
 kullan "rastgele" r olarak
 kullan "fizik2d" f olarak
@@ -26,6 +26,7 @@ kullan "csv_araclari" csv olarak
 kullan "json_araclari" js olarak
 kullan "desen_esleme" de olarak
 kullan "goruntu_olcum" go olarak
+kullan "goruntu_isleme" gi olarak
 
 # 1. rastgele
 u0 = r.Üreteç()
@@ -240,3 +241,9 @@ yaz("desen boş eşleşme:", de.değiştir("^|,", "<\\0>", ",a,b"), de.tümünü
 go_a = [100, 120, 140, 255, 50, 60, 70, 255]
 go_b = [101, 120, 139, 255, 50, 61, 70, 255]
 yaz("goruntu:", yuvarla(go.mse_piksel(go_a, go_b, 2, 1), 4), yuvarla(go.psnr_piksel(go_a, go_b, 2, 1), 2), yuvarla(go.ssim_piksel(go_a, go_b, 2, 1, 4, 4, doğru), 6))
+
+# 24. goruntu_isleme
+gi_g = gi.görüntü(3, 2, 3, [255, 255, 255, 200, 40, 20, 255, 255, 255, 180, 60, 30, 90, 30, 10, 255, 255, 255])
+gi_b = gi.yeniden_boyutla(gi_g, 5, 3)
+gi_s = gi.beyaz_zemini_kaldır(gi_g)
+yaz("goruntu isleme:", gi_b.veri[0 : 6], gi.gri_yap(gi_g).veri, gi_s.genişlik, gi_s.yükseklik, gi_s.piksel(1, 0), gi.sınır_kutusu(gi_s))
