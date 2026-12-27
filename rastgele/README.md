@@ -39,6 +39,20 @@ Verilen tam sayı tohumunu `1 .. 2147483646` aralığına karıştırarak alt to
 - `ağırlıklı_seç(öğeler, ağırlıklar)` — ağırlıklarla orantılı öğe seçer.
 - `sıfırla()` — üreteci başlangıç tohumuna döndürür.
 
+### `MersenneÜreteci(tohum = 1)`
+Mersenne Twister (MT19937): Python'un `random.Random(tohum)` nesnesiyle **bire bir aynı diziyi** verir. Python'dan Petek'e geçirilen bir programın aynı tohumla aynı sonucu üretmesi gerektiğinde kullanılır; yeni programlarda daha küçük ve hızlı olan `Üreteç` yeter. Tohum bir tam sayıdır (Python'daki gibi `-7` ile `7` aynı diziyi başlatır).
+
+| Petek | Python |
+|---|---|
+| `gerçek()` | `random()` |
+| `aralık_gerçek(alt, üst)` | `uniform(alt, üst)` |
+| `tam(alt, üst)` | `randint(alt, üst)` |
+| `seç(liste)` | `choice(liste)` |
+| `karıştır(liste)` (yerinde) | `shuffle(liste)` |
+| `bitler(adet)` (1 ile 53 arası) | `getrandbits(adet)` |
+
+Ayrıca `sonraki()` (32 bitlik ham değer), `karışık(liste)` (karıştırılmış yeni kopya) ve `sıfırla()` vardır.
+
 ### `Torba(tohum, öğeler)` ve `İndeksTorbası(tohum, adet)`
 Oyunlarda aynı engelin ya da kartın üst üste gelmesini önlemek için torba bitene dek her öğeyi tam bir kez döndürür, ardından kendiliğinden yeniden karıştırır:
 - `çek()` — sıradaki öğeyi (veya indeksi) döndürür.

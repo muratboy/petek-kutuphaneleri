@@ -10,7 +10,7 @@ Petek'in tarayıcıdaki oyun alanı `kullan` ile dosya yükleyemez; orada deneme
 
 | Kütüphane | Klasör | Açıklama |
 |---|---|---|
-| **rastgele** | [`rastgele/`](rastgele/README.md) | Tohumlanabilir belirlenimci (deterministic) rastgele sayı üreteci (`Üreteç`), ağırlıklı seçim, Fisher-Yates karıştırma ve tekrarsız torba (`Torba`, `İndeksTorbası`). |
+| **rastgele** | [`rastgele/`](rastgele/README.md) | Tohumlanabilir belirlenimci (deterministic) rastgele sayı üreteci (`Üreteç`), Python'un `random.Random` dizisini veren `MersenneÜreteci`, ağırlıklı seçim, Fisher-Yates karıştırma ve tekrarsız torba (`Torba`, `İndeksTorbası`). |
 | **fizik2d** | [`fizik2d/`](fizik2d/README.md) | 2B vektör (`Vektör`), eksene hizalı çarpışma kutusu (`Kutu` / AABB), kıl payı algılama ve 2B koşucu/platform fiziği benzetimi (`KoşucuFizik`). |
 | **zamanlayici** | [`zamanlayici/`](zamanlayici/README.md) | Tek/tekrarlı geri sayım (`GeriSayım`), bekleme süresi (`BeklemeSüresi`), coyote/giriş tamponu (`TamponSüre`) ve yumuşatma eğrili ara değer (`AraDeğer` / tween). |
 | **durum_makinesi** | [`durum_makinesi/`](durum_makinesi/README.md) | Olay ve izin tabanlı sonlu durum makinesi (`DurumMakinesi`), ekran/modal yığını (`DurumYığını`) ve erişilebilirlik/çıkmaz grafı analizi. |
