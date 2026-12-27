@@ -24,12 +24,18 @@ yaz("Puan:", geri.tam_al("puan"), "Tema:", geri.metin_al("tema"))
 ### Sürüm Yükseltme (Migration)
 
 ```petek
+kullan "kayit" ky olarak
+
+eski_kayit = ky.Kayıt(1)
+eski_kayit.koy_tam("puan", 1450)
+
 işlev yukselt(kayıt, surum)
     eğer surum == 1 ise
         # v1 -> v2: puan değerinden seviye hesapla
         kayıt.koy_tam("seviye", kayıt.tam_al("puan") // 100)
 
 ky.sürüm_yükselt(eski_kayit, 2, yukselt)
+yaz("Sürüm:", eski_kayit.sürüm, "Seviye:", eski_kayit.tam_al("seviye"))
 ```
 
 ## API Özeti
