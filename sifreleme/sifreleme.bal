@@ -158,6 +158,24 @@ işlev _baytlardan_metin(bayt_listesi)
 
 # --- Bütünlük Özetleri ---
 
+işlev _crc32_tablo_kur()
+    değişken tablo = []
+    değişken n = 0
+    iken n < 256
+        değişken c = n
+        değişken k = 0
+        iken k < 8
+            eğer bit_ve(c, 1) == 1 ise
+                c = bit_özel_veya(sağa_kaydır(c, 1), 3988292384)
+            değilse
+                c = sağa_kaydır(c, 1)
+            k += 1
+        tablo.ekle(c)
+        n += 1
+    döndür tablo
+
+sabit _CRC32_TABLO = _crc32_tablo_kur()
+
 işlev crc32_bayt_sayı(bayt_listesi)
     değişken crc = 4294967295
     değişken i = 0
@@ -166,14 +184,7 @@ işlev crc32_bayt_sayı(bayt_listesi)
         değişken b = bayt_listesi[i]
         eğer b < 0 veya b > 255 ise
             hata_fırlat("Bayt değeri 0 ile 255 arasında olmalı.")
-        crc = bit_özel_veya(crc, b)
-        değişken bit = 0
-        iken bit < 8
-            eğer bit_ve(crc, 1) == 1 ise
-                crc = bit_özel_veya(sağa_kaydır(crc, 1), 3988292384)
-            değilse
-                crc = sağa_kaydır(crc, 1)
-            bit += 1
+        crc = bit_özel_veya(sağa_kaydır(crc, 8), _CRC32_TABLO[bit_ve(bit_özel_veya(crc, b), 255)])
         i += 1
     döndür bit_ve(bit_özel_veya(crc, 4294967295), _MASK32)
 
