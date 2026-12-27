@@ -15,16 +15,15 @@ yaz(büyük.genişlik, büyük.yükseklik, büyük.piksel(0, 0))
 yaz(gi.gri_yap(g).veri)
 ```
 
-Kütüphane dosya biçimi tanımaz; ham piksel baytlarıyla çalışır. Bir PNG'yi `ffmpeg` ile çözüp beyaz zeminini kaldırmak:
+Kütüphane dosya biçimi tanımaz; ham piksel baytlarıyla çalışır. Bir PNG'yi [`png`](../png/README.md) kütüphanesiyle okuyup beyaz zeminini kaldırmak ve saydam PNG olarak yazmak:
 
 ```petek
+kullan "png" pg olarak
 kullan "goruntu_isleme" gi olarak
 
-komut_çalıştır(["ffmpeg", "-v", "error", "-y", "-i", "cizim.png", "-f", "rawvideo", "-pix_fmt", "rgb24", "cizim.ham"])
-g = gi.görüntü(1024, 1024, 3, dosya_bayt_oku("cizim.ham"))
+g = pg.png_oku("cizim.png")
 s = gi.beyaz_zemini_kaldır(g, gölge: doğru)
-dosya_bayt_yaz("saydam.ham", s.veri)
-komut_çalıştır(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", "{s.genişlik}x{s.yükseklik}", "-i", "saydam.ham", "saydam.png"])
+pg.png_yaz("saydam.png", s)
 ```
 
 Büyük görüntülerde programı derlemen önerilir: 1024×1024 bir çizimin dekupesi `petek derle --hızlı-gerçek` ile bir saniyenin altında sürer, yorumlayıcıda dakikalar alır.

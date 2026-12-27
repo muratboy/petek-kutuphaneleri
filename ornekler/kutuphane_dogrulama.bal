@@ -1,7 +1,7 @@
-# Tüm 24 kütüphanenin (rastgele, fizik2d, zamanlayici, durum_makinesi, kayit, izgara2d,
+# Tüm 26 kütüphanenin (rastgele, fizik2d, zamanlayici, durum_makinesi, kayit, izgara2d,
 # olay_veriyolu, metin_araclari, istatistik, veri_yapilari, renk, tarih_saat, matris,
 # graf, geometri2d, ifade_cozucu, dogrulama, komut_satiri, sifreleme, csv_araclari,
-# json_araclari, desen_esleme, goruntu_olcum, goruntu_isleme)
+# json_araclari, desen_esleme, goruntu_olcum, goruntu_isleme, sikistirma, png)
 # Petek motorlarında eşlik doğrulaması
 kullan "rastgele" r olarak
 kullan "fizik2d" f olarak
@@ -27,6 +27,8 @@ kullan "json_araclari" js olarak
 kullan "desen_esleme" de olarak
 kullan "goruntu_olcum" go olarak
 kullan "goruntu_isleme" gi olarak
+kullan "sikistirma" sk olarak
+kullan "png" pg olarak
 
 # 1. rastgele
 u0 = r.Üreteç()
@@ -247,3 +249,16 @@ gi_g = gi.görüntü(3, 2, 3, [255, 255, 255, 200, 40, 20, 255, 255, 255, 180, 6
 gi_b = gi.yeniden_boyutla(gi_g, 5, 3)
 gi_s = gi.beyaz_zemini_kaldır(gi_g)
 yaz("goruntu isleme:", gi_b.veri[0 : 6], gi.gri_yap(gi_g).veri, gi_s.genişlik, gi_s.yükseklik, gi_s.piksel(1, 0), gi.sınır_kutusu(gi_s))
+
+# 25. sikistirma
+sk_ham = baytlar("Petek sıkıştırma doğrulaması! " * 6)
+sk_z = sk.sıkıştır(sk_ham, 6, "zlib")
+sk_g = sk.sıkıştır(sk_ham, 6, "gzip")
+sk_h = sk.sıkıştır(sk_ham, 6, "ham")
+yaz("sikistirma:", sk.adler32(baytlar("Wikipedia")), uzunluk(sk_z), sf.crc32_bayt(sk_z), sf.crc32_bayt(sk_g), sk.aç(sk_z) == sk_ham, sk.aç(sk_g) == sk_ham, sk.aç(sk_h, "ham") == sk_ham)
+
+# 26. png
+pg_kod = pg.png_kodla(gi_s, 6, {"yazar": "Petek", "not": "Türkçe"})
+pg_geri = pg.png_çöz(pg_kod)
+pg_b = pg.png_bilgi(pg_kod)
+yaz("png:", uzunluk(pg_kod), sf.crc32_bayt(pg_kod), pg_geri.genişlik, pg_geri.yükseklik, pg_geri.kanal, pg_geri.veri == gi_s.veri, pg_b.bit_derinliği, pg_b.renk_türü, pg_b.geçişli, pg_b.metinler["yazar"], pg_b.metinler["not"])
