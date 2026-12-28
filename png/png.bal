@@ -184,8 +184,11 @@ işlev _imza_denetle(baytlar)
 
 # --- PNG Bilgi (Üstveri Okuma) ---
 
-işlev png_bilgi(baytlar)
-    _bayt_denetle(baytlar)
+# piksel_denetle yanlışsa piksel verisi (IDAT) atlanır, bayt aralığı ve CRC32'si denetlenmez: çok sayıda büyük dosyanın
+# yalnız üst verisi okunurken çok daha hızlıdır.
+işlev png_bilgi(baytlar, piksel_denetle = doğru)
+    eğer piksel_denetle ise
+        _bayt_denetle(baytlar)
     _imza_denetle(baytlar)
 
     değişken n = uzunluk(baytlar)
@@ -212,10 +215,13 @@ işlev png_bilgi(baytlar)
         eğer değil _parca_adi_gecerli_mi(t0, t1, t2, t3) ise
             hata_fırlat("Geçersiz PNG parça adı.")
         değişken tur = _parca_adi(t0, t1, t2, t3)
-        değişken crc_beklenen = _oku_u32_be(baytlar, konum + 8 + uz)
-        değişken crc_gercek = sf.crc32_bayt_sayı(baytlar[konum + 4 : konum + 8 + uz])
-        eğer crc_beklenen != crc_gercek ise
-            hata_fırlat("PNG '{tur}' parçasının CRC32 denetimi tutmuyor.")
+        eğer piksel_denetle veya tur != "IDAT" ise
+            eğer değil piksel_denetle ise
+                _bayt_denetle(baytlar[konum : konum + 12 + uz])
+            değişken crc_beklenen = _oku_u32_be(baytlar, konum + 8 + uz)
+            değişken crc_gercek = sf.crc32_bayt_sayı(baytlar[konum + 4 : konum + 8 + uz])
+            eğer crc_beklenen != crc_gercek ise
+                hata_fırlat("PNG '{tur}' parçasının CRC32 denetimi tutmuyor.")
 
         değişken v_bas = konum + 8
         değişken v_son = v_bas + uz

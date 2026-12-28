@@ -84,6 +84,22 @@ işlev test_renk_turleri_derinlikler_ve_adam7()
     bm = pg.png_bilgi(_P_META)
     doğrula(bm.metinler["A"] == "bir" ve bm.metinler["Z"] == "iki" ve bm.metinler["I"] == "üç", "tEXt/zTXt/iTXt okunmalı.")
 
+işlev test_bilgi_piksel_denetimi_atlanabilir()
+    kod = pg.png_kodla(gi.görüntü(2, 1, 3, [1, 2, 3, 4, 5, 6]), 6, {"not": "bal"})
+    hizli = pg.png_bilgi(kod, piksel_denetle: yanlış)
+    doğrula(hizli.genişlik == 2 ve hizli.yükseklik == 1 ve hizli.metinler["not"] == "bal", "Üst veri aynı okunmalı.")
+
+    # Sondan: IEND 12 bayt, ondan önce IDAT'ın 4 baytlık CRC'si
+    piksel_bozuk = kod[:]
+    piksel_bozuk[uzunluk(kod) - 14] = bit_özel_veya(piksel_bozuk[uzunluk(kod) - 14], 1)
+    doğrula(_hata_verir_mi(() => pg.png_bilgi(piksel_bozuk)), "Varsayılan, bozuk IDAT'ı reddetmeli.")
+    doğrula(pg.png_bilgi(piksel_bozuk, yanlış).metinler["not"] == "bal", "Atlanan IDAT denetlenmemeli.")
+
+    ust_bozuk = kod[:]
+    ust_bozuk[30] = bit_özel_veya(ust_bozuk[30], 1)
+    doğrula(_hata_verir_mi(() => pg.png_bilgi(ust_bozuk, yanlış)), "Öteki parçaların CRC'si her zaman denetlenmeli.")
+    doğrula(_hata_verir_mi(() => pg.png_bilgi(kod[0 : uzunluk(kod) - 12], yanlış)), "Yarım dosya reddedilmeli.")
+
 işlev test_hatalar_ve_dosya_yazma()
     doğrula(_hata_verir_mi(() => pg.png_çöz([0, 1, 2, 3])), "Kısa/bozuk imza reddedilmeli.")
     doğrula(_hata_verir_mi(() => pg.png_çöz(_P_CRIT)), "Bilinmeyen zorunlu parça reddedilmeli.")
