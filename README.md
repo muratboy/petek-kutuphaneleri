@@ -4,7 +4,7 @@
 
 Her kütüphane yorumlayıcıda (`petek`), Python çeviricisinde (`petek --hızlı`) ve yerel makine koduna derlemede (`petek derle` ve `petek derle --hızlı-gerçek`) aynı sonucu verecek biçimde tasarlanır ve sınanır.
 
-Petek'in tarayıcıdaki oyun alanı `kullan` ile dosya yükleyemez; orada denemek için kütüphanenin kaynağını yapıştırman gerekir. `sifreleme`, `json_araclari`, `desen_esleme`, `sikistirma` ve `png` ile `tarih_saat`'in `bugün()` işlevi, oyun alanında bulunmayan yerleşikleri kullandığından orada çalışmaz.
+Petek'in tarayıcıdaki oyun alanı `kullan` ile dosya yükleyemez; orada denemek için kütüphanenin kaynağını yapıştırman gerekir. `sifreleme`, `json_araclari`, `desen_esleme`, `sikistirma`, `png` ve `ses_isleme` ile `tarih_saat`'in `bugün()` işlevi, oyun alanında bulunmayan yerleşikleri kullandığından orada çalışmaz.
 
 ## Kütüphaneler
 
@@ -36,6 +36,8 @@ Petek'in tarayıcıdaki oyun alanı `kullan` ile dosya yükleyemez; orada deneme
 | **goruntu_isleme** | [`goruntu_isleme/`](goruntu_isleme/README.md) | Düz piksel tamponlarında kırpma, kanal ve alfa işlemleri, çevirme ve döndürme, Gauss bulanıklığı, parlaklık ve doygunluk, Pillow ile bayt bayt aynı `yeniden_boyutla` (Lanczos, bikübik, doğrusal), maske işlemleri ve beyaz zeminden dekupe (`beyaz_zemini_kaldır`). |
 | **sikistirma** | [`sikistirma/`](sikistirma/README.md) | Saf `.bal` RFC 1950 (zlib), RFC 1951 (DEFLATE) ve RFC 1952 (gzip) sıkıştırma/açma (`sıkıştır`, `aç`, `adler32`); 0–9 düzeyleri, tembel eşlemeli LZ77, 15/7 bit sınırlı Huffman ve sıkıştırma bombası koruması (`en_çok`). |
 | **png** | [`png/`](png/README.md) | Saf `.bal` PNG çözücü/kodlayıcı ve dosya okuyucu/yazıcı (`png_oku`, `png_yaz`, `png_çöz`, `png_kodla`, `png_bilgi`); bütün renk türleri (0–6), 1–16 bit, palet, `tRNS`, Adam7, beş süzgeç ve `tEXt`/`zTXt`/`iTXt` üstverisi. |
+| **fourier** | [`fourier/`](fourier/README.md) | Her uzunlukta hızlı Fourier dönüşümü (`Fourier`, `fourier`, `genlikler`; asal uzunlukta Bluestein), Hann penceresi, `evrişim` ve SciPy ile aynı kuralla periyodik `yeniden_örnekle`. |
+| **ses_isleme** | [`ses_isleme/`](ses_isleme/README.md) | WAV okuma/yazma, ses yüksekliği (LUFS, BS.1770-4), gerçek tepe, örnekleme hızı değiştirme, tempo ölçümü ve ölçü başında kesilen dikişsiz müzik döngüsü (`döngü_bul`, `döngü_kur`). |
 
 ## Kurulum ve Kullanım
 
@@ -73,7 +75,7 @@ Aynı klasör yapısı olmadan tek dosya kullanmak istersen ilgili `.bal` dosyas
 
 ## Örnekler
 
-- [`ornekler/kutuphane_dogrulama.bal`](ornekler/kutuphane_dogrulama.bal): 26 kütüphanenin tamamını birlikte çalıştırarak yorumlayıcı, `--hızlı`, `petek derle` ve `petek derle --hızlı-gerçek` çıktı eşliğini doğrular.
+- [`ornekler/kutuphane_dogrulama.bal`](ornekler/kutuphane_dogrulama.bal): 28 kütüphanenin tamamını birlikte çalıştırarak yorumlayıcı, `--hızlı`, `petek derle` ve `petek derle --hızlı-gerçek` çıktı eşliğini doğrular.
 - [`ornekler/veri_analizi_raporu.bal`](ornekler/veri_analizi_raporu.bal): `komut_satiri`, `csv_araclari`, `istatistik`, `veri_yapilari`, `renk`, `metin_araclari` ve `sifreleme` kütüphaneleriyle uçtan uca CLI + CSV analizi ve bütünlük raporu üretir.
 - [`ornekler/rota_ve_takvim.bal`](ornekler/rota_ve_takvim.bal): `tarih_saat`, `matris`, `graf`, `geometri2d`, `ifade_cozucu` ve `dogrulama` kütüphanelerini takvim serisi, doğrusal sistem, en kısa rota, 2B zarf, dinamik formül ve form doğrulaması üzerinde birleştirir.
 - [`ornekler/oyun_dongusu.bal`](ornekler/oyun_dongusu.bal): `rastgele`, `fizik2d`, `zamanlayici`, `durum_makinesi`, `kayit`, `izgara2d` ve `olay_veriyolu` ile genel 2B oyun ve simülasyon altyapısını gösterir.
@@ -88,7 +90,7 @@ PETEK_YOL=. petek derle --hızlı-gerçek ornekler/veri_analizi_raporu.bal -o /t
 ```bash
 PETEK_YOL=. petek test
 PETEK_YOL=. petek test --hızlı
-PETEK_YOL=. petek denetle rastgele fizik2d zamanlayici durum_makinesi kayit izgara2d olay_veriyolu metin_araclari istatistik veri_yapilari renk tarih_saat matris graf geometri2d ifade_cozucu dogrulama komut_satiri sifreleme csv_araclari json_araclari desen_esleme goruntu_olcum goruntu_isleme sikistirma png tests ornekler
+PETEK_YOL=. petek denetle rastgele fizik2d zamanlayici durum_makinesi kayit izgara2d olay_veriyolu metin_araclari istatistik veri_yapilari renk tarih_saat matris graf geometri2d ifade_cozucu dogrulama komut_satiri sifreleme csv_araclari json_araclari desen_esleme goruntu_olcum goruntu_isleme sikistirma png fourier ses_isleme tests ornekler
 ```
 
 Depodan kurulu olmayan bir Petek kopyası kullanıyorsan `petek` yerine `python3 /yol/petek/ana.py` yazabilirsin.

@@ -1,7 +1,8 @@
-# Tüm 26 kütüphanenin (rastgele, fizik2d, zamanlayici, durum_makinesi, kayit, izgara2d,
+# Tüm 28 kütüphanenin (rastgele, fizik2d, zamanlayici, durum_makinesi, kayit, izgara2d,
 # olay_veriyolu, metin_araclari, istatistik, veri_yapilari, renk, tarih_saat, matris,
 # graf, geometri2d, ifade_cozucu, dogrulama, komut_satiri, sifreleme, csv_araclari,
-# json_araclari, desen_esleme, goruntu_olcum, goruntu_isleme, sikistirma, png)
+# json_araclari, desen_esleme, goruntu_olcum, goruntu_isleme, sikistirma, png,
+# fourier, ses_isleme)
 # Petek motorlarında eşlik doğrulaması
 kullan "rastgele" r olarak
 kullan "fizik2d" f olarak
@@ -29,6 +30,8 @@ kullan "goruntu_olcum" go olarak
 kullan "goruntu_isleme" gi olarak
 kullan "sikistirma" sk olarak
 kullan "png" pg olarak
+kullan "fourier" fr olarak
+kullan "ses_isleme" si olarak
 
 # 1. rastgele
 u0 = r.Üreteç()
@@ -267,3 +270,17 @@ pg_kod = pg.png_kodla(gi_s, 6, {"yazar": "Petek", "not": "Türkçe"})
 pg_geri = pg.png_çöz(pg_kod)
 pg_b = pg.png_bilgi(pg_kod)
 yaz("png:", uzunluk(pg_kod), sf.crc32_bayt(pg_kod), pg_geri.genişlik, pg_geri.yükseklik, pg_geri.kanal, pg_geri.veri == gi_s.veri, pg_b.bit_derinliği, pg_b.renk_türü, pg_b.geçişli, pg_b.metinler["yazar"], pg_b.metinler["not"])
+
+# 27. fourier
+fr_s = fr.fourier([1, 2, 3, 4, 5, 6, 7], [0, 1, 0, -1, 0, 1, 0])
+yaz("fourier:", eşle(fr_s[0], v => yuvarla(v, 9)), eşle(fr_s[1], v => yuvarla(v, 9)))
+yaz("fourier evrisim:", eşle(fr.evrişim([1, 2, 3], [0.5, -1, 4, 2]), v => yuvarla(v, 9)), eşle(fr.yeniden_örnekle([0, 1, 4, 2, 1], 8), v => yuvarla(v, 9)))
+
+# 28. ses_isleme
+si_s = si.sinüs_dalgası(500, 0.45, 4000, 0.1)
+si_g = si.yükseklik_kazancı(si_s, -16.0, -1.0)
+si_y = si.kazanç_uygula(si_s, si_g)
+si_b = si.wav_kodla(si_y, "s24")
+yaz("ses:", yuvarla(si.ses_yüksekliği(si_s), 6), yuvarla(si_g, 6), yuvarla(si.tepe_db(si_y), 6), uzunluk(si_b), sf.crc32_bayt(si_b), si.wav_çöz(si_b).örnek_sayısı())
+si_d = si.döngü_kur(si_s, 400, 1203, 100, 5)
+yaz("ses dongu:", si_d.kayma, si_d.ses.örnek_sayısı(), yuvarla(si.sarma_oranı(si_d.ses), 6), yuvarla(si.dikiş_hatası(si_d.ses)[1], 6), sf.crc32_bayt(si.wav_kodla(si.döngüyü_esnet(si_d.ses, 810), "s16")))
