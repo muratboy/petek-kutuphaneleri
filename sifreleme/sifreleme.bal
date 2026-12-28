@@ -248,104 +248,103 @@ işlev djb2(veri)
 örnekler:
     djb2("") == "00001505"
 
-işlev _rotr32(x, n)
-    döndür bit_veya(sağa_kaydır(x, n), bit_ve(sola_kaydır(x, 32 - n), _MASK32))
+işlev _sha256_blok(h, w)
+    # Bir bloğu özete işler: h 8, w 64 sözcüktür; w'nin ilk 16'sı dolu gelir.
+    # Çift sözcük x + (x'in alt 31 biti) * 2^32: döndürmeler tek kaydırma, maske en sonda.
+    değişken j = 16
+    iken j < 64
+        değişken x = w[j - 15]
+        değişken y = w[j - 2]
+        değişken cx = bit_veya(x, sola_kaydır(bit_ve(x, 2147483647), 32))
+        değişken cy = bit_veya(y, sola_kaydır(bit_ve(y, 2147483647), 32))
+        değişken s0 = bit_özel_veya(bit_özel_veya(sağa_kaydır(cx, 7), sağa_kaydır(cx, 18)), sağa_kaydır(x, 3))
+        değişken s1 = bit_özel_veya(bit_özel_veya(sağa_kaydır(cy, 17), sağa_kaydır(cy, 19)), sağa_kaydır(y, 10))
+        w[j] = bit_ve(w[j - 16] + w[j - 7] + bit_ve(s0, _MASK32) + bit_ve(s1, _MASK32), _MASK32)
+        j += 1
+
+    değişken a = h[0]
+    değişken b = h[1]
+    değişken c = h[2]
+    değişken d = h[3]
+    değişken e = h[4]
+    değişken f = h[5]
+    değişken g = h[6]
+    değişken k = h[7]
+    değişken r = 0
+    iken r < 64
+        değişken ce = bit_veya(e, sola_kaydır(bit_ve(e, 2147483647), 32))
+        değişken S1 = bit_ve(bit_özel_veya(bit_özel_veya(sağa_kaydır(ce, 6), sağa_kaydır(ce, 11)), sağa_kaydır(ce, 25)), _MASK32)
+        değişken t1 = k + S1 + bit_özel_veya(g, bit_ve(e, bit_özel_veya(f, g))) + _SHA256_K[r] + w[r]
+        değişken ca = bit_veya(a, sola_kaydır(bit_ve(a, 2147483647), 32))
+        değişken S0 = bit_ve(bit_özel_veya(bit_özel_veya(sağa_kaydır(ca, 2), sağa_kaydır(ca, 13)), sağa_kaydır(ca, 22)), _MASK32)
+        değişken t2 = S0 + bit_veya(bit_ve(a, b), bit_ve(c, bit_veya(a, b)))
+        k = g
+        g = f
+        f = e
+        e = bit_ve(d + t1, _MASK32)
+        d = c
+        c = b
+        b = a
+        a = bit_ve(t1 + t2, _MASK32)
+        r += 1
+
+    h[0] = bit_ve(h[0] + a, _MASK32)
+    h[1] = bit_ve(h[1] + b, _MASK32)
+    h[2] = bit_ve(h[2] + c, _MASK32)
+    h[3] = bit_ve(h[3] + d, _MASK32)
+    h[4] = bit_ve(h[4] + e, _MASK32)
+    h[5] = bit_ve(h[5] + f, _MASK32)
+    h[6] = bit_ve(h[6] + g, _MASK32)
+    h[7] = bit_ve(h[7] + k, _MASK32)
+
+işlev _sha256_yukle(w, l, konum)
+    # l[konum .. konum + 63] baytlarını büyük uçlu 16 sözcük olarak w'ye koyar.
+    değişken j = 0
+    değişken p = konum
+    iken j < 16
+        değişken b0 = l[p]
+        değişken b1 = l[p + 1]
+        değişken b2 = l[p + 2]
+        değişken b3 = l[p + 3]
+        değişken hepsi = bit_veya(bit_veya(b0, b1), bit_veya(b2, b3))
+        eğer hepsi < 0 veya hepsi > 255 ise
+            hata_fırlat("Bayt değeri 0 ile 255 arasında olmalı.")
+        w[j] = b0 * 16777216 + b1 * 65536 + b2 * 256 + b3
+        j += 1
+        p += 4
 
 işlev sha256_bayt(bayt_listesi)
     değişken n = uzunluk(bayt_listesi)
-    değişken blok_veri = []
-    değişken i = 0
-    iken i < n
-        değişken b = bayt_listesi[i]
-        eğer b < 0 veya b > 255 ise
-            hata_fırlat("Bayt değeri 0 ile 255 arasında olmalı.")
-        blok_veri.ekle(b)
-        i += 1
-    blok_veri.ekle(128)
-    iken (uzunluk(blok_veri) % 64) != 56
-        blok_veri.ekle(0)
-    değişken bit_uz = n * 8
-    değişken ust_bit = bit_uz // _MOD32
-    değişken alt_bit = bit_uz % _MOD32
-    blok_veri.ekle(bit_ve(sağa_kaydır(ust_bit, 24), 255))
-    blok_veri.ekle(bit_ve(sağa_kaydır(ust_bit, 16), 255))
-    blok_veri.ekle(bit_ve(sağa_kaydır(ust_bit, 8), 255))
-    blok_veri.ekle(bit_ve(ust_bit, 255))
-    blok_veri.ekle(bit_ve(sağa_kaydır(alt_bit, 24), 255))
-    blok_veri.ekle(bit_ve(sağa_kaydır(alt_bit, 16), 255))
-    blok_veri.ekle(bit_ve(sağa_kaydır(alt_bit, 8), 255))
-    blok_veri.ekle(bit_ve(alt_bit, 255))
-
-    değişken h0 = 1779033703
-    değişken h1 = 3144134277
-    değişken h2 = 1013904242
-    değişken h3 = 2773480762
-    değişken h4 = 1359893119
-    değişken h5 = 2600822924
-    değişken h6 = 528734635
-    değişken h7 = 1541459225
-
-    değişken w = []
-    değişken wi = 0
-    iken wi < 64
-        w.ekle(0)
-        wi += 1
-
-    değişken toplam_uz = uzunluk(blok_veri)
+    değişken h = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225]
+    değişken w = [0 her _ için 1 .. 64 içinde]
     değişken konum = 0
-    iken konum < toplam_uz
-        değişken j = 0
-        iken j < 16
-            değişken p = konum + j * 4
-            w[j] = bit_veya(bit_veya(sola_kaydır(blok_veri[p], 24), sola_kaydır(blok_veri[p + 1], 16)), bit_veya(sola_kaydır(blok_veri[p + 2], 8), blok_veri[p + 3]))
-            j += 1
-        iken j < 64
-            değişken w15 = w[j - 15]
-            değişken s0 = bit_özel_veya(bit_özel_veya(_rotr32(w15, 7), _rotr32(w15, 18)), sağa_kaydır(w15, 3))
-            değişken w2 = w[j - 2]
-            değişken s1 = bit_özel_veya(bit_özel_veya(_rotr32(w2, 17), _rotr32(w2, 19)), sağa_kaydır(w2, 10))
-            w[j] = bit_ve(w[j - 16] + s0 + w[j - 7] + s1, _MASK32)
-            j += 1
-
-        değişken a = h0
-        değişken b = h1
-        değişken c = h2
-        değişken d = h3
-        değişken e = h4
-        değişken f = h5
-        değişken g = h6
-        değişken h = h7
-
-        değişken r = 0
-        iken r < 64
-            değişken S1 = bit_özel_veya(bit_özel_veya(_rotr32(e, 6), _rotr32(e, 11)), _rotr32(e, 25))
-            değişken ch = bit_özel_veya(bit_ve(e, f), bit_ve(bit_özel_veya(e, _MASK32), g))
-            değişken temp1 = bit_ve(h + S1 + ch + _SHA256_K[r] + w[r], _MASK32)
-            değişken S0 = bit_özel_veya(bit_özel_veya(_rotr32(a, 2), _rotr32(a, 13)), _rotr32(a, 22))
-            değişken maj = bit_özel_veya(bit_özel_veya(bit_ve(a, b), bit_ve(a, c)), bit_ve(b, c))
-            değişken temp2 = bit_ve(S0 + maj, _MASK32)
-
-            h = g
-            g = f
-            f = e
-            e = bit_ve(d + temp1, _MASK32)
-            d = c
-            c = b
-            b = a
-            a = bit_ve(temp1 + temp2, _MASK32)
-            r += 1
-
-        h0 = bit_ve(h0 + a, _MASK32)
-        h1 = bit_ve(h1 + b, _MASK32)
-        h2 = bit_ve(h2 + c, _MASK32)
-        h3 = bit_ve(h3 + d, _MASK32)
-        h4 = bit_ve(h4 + e, _MASK32)
-        h5 = bit_ve(h5 + f, _MASK32)
-        h6 = bit_ve(h6 + g, _MASK32)
-        h7 = bit_ve(h7 + h, _MASK32)
+    iken konum + 64 <= n
+        _sha256_yukle(w, bayt_listesi, konum)
+        _sha256_blok(h, w)
         konum += 64
 
-    döndür _hex8(h0) + _hex8(h1) + _hex8(h2) + _hex8(h3) + _hex8(h4) + _hex8(h5) + _hex8(h6) + _hex8(h7)
+    # Son baytlar + 128 + sıfırlar + 8 baytlık bit uzunluğu (bir ya da iki blok)
+    değişken son = []
+    iken konum < n
+        son.ekle(bayt_listesi[konum])
+        konum += 1
+    son.ekle(128)
+    iken uzunluk(son) % 64 != 56
+        son.ekle(0)
+    değişken kaydirma = 56
+    iken kaydirma >= 0
+        son.ekle(bit_ve(sağa_kaydır(n * 8, kaydirma), 255))
+        kaydirma -= 8
+    konum = 0
+    iken konum < uzunluk(son)
+        _sha256_yukle(w, son, konum)
+        _sha256_blok(h, w)
+        konum += 64
+
+    değişken sonuc = ""
+    her x içinde h
+        sonuc = sonuc + _hex8(x)
+    döndür sonuc
 
 işlev sha256(veri)
     döndür sha256_bayt(baytlar(veri))

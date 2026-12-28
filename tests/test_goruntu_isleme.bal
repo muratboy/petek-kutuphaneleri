@@ -139,3 +139,84 @@ işlev test_delik()
     deliksiz = gi.beyaz_zemini_kaldır(_çizim(), delik: 0.06, kırp: yanlış)
     doğrula(delikli.piksel(3, 3)[3] == 0 ve delikli.piksel(4, 4)[3] == 0, "Orandan büyük kapalı alan delinmeli.")
     doğrula(deliksiz.piksel(3, 3)[3] == 255 ve deliksiz.piksel(4, 4)[3] == 255, "Orandan küçük kapalı alan dolu kalmalı.")
+
+# Aşağıdaki beklenen değerler Pillow 13 ile üretilmiştir (GaussianBlur, rotate, ImageEnhance, alpha_composite, crop).
+
+işlev _desen()
+    döndür gi.görüntü(4, 3, 4, [(i * 37 + i * i * 11) % 256 her i için 0 .. 47 içinde])
+
+işlev test_cevirme()
+    g = gi.görüntü(3, 2, 1, [1, 2, 3, 4, 5, 6])
+    doğrula(gi.yatay_çevir(g).veri == [3, 2, 1, 6, 5, 4], "yatay_çevir satırları ters çevirmeli.")
+    doğrula(gi.dikey_çevir(g).veri == [4, 5, 6, 1, 2, 3], "dikey_çevir satırların sırasını ters çevirmeli.")
+    t = gi.çeyrek_döndür(g)
+    doğrula(t.genişlik == 2 ve t.yükseklik == 3 ve t.veri == [3, 6, 2, 5, 1, 4], "Bir çeyrek saat yönünün tersine olmalı.")
+    doğrula(gi.çeyrek_döndür(g, 2).veri == [6, 5, 4, 3, 2, 1], "İki çeyrek 180 derece etmeli.")
+    doğrula(gi.çeyrek_döndür(g, -1).veri == [4, 1, 5, 2, 6, 3], "Eksi çeyrek saat yönünde olmalı.")
+    doğrula(gi.çeyrek_döndür(g, 4).veri == g.veri, "Dört çeyrek görüntüyü geri vermeli.")
+    p = gi.yatay_çevir(gi.görüntü(2, 1, 3, [1, 2, 3, 4, 5, 6]))
+    doğrula(p.veri == [4, 5, 6, 1, 2, 3], "Kanal sırası korunmalı.")
+
+işlev test_aciyla_dondur()
+    doğrula(gi.açıyla_döndür(_desen(), 30).veri == [0, 0, 0, 0, 255, 255, 208, 115, 217, 124, 127, 186, 201, 69, 0, 221,
+        0, 65, 115, 133, 0, 13, 0, 0, 17, 21, 255, 58, 141, 109, 122, 173, 125, 255, 140, 69, 214, 96, 137, 150, 207, 22, 166, 246,
+        0, 0, 0, 0], "RGBA döndürme Pillow ile aynı olmalı.")
+    r = gi.kanal_dönüştür(_desen(), 3)
+    doğrula(gi.açıyla_döndür(r, -45, 1, 1).veri == [31, 131, 115, 9, 109, 89, 0, 0, 0, 0, 0, 0, 82, 238, 196, 37, 254, 206,
+        240, 223, 183, 0, 0, 0, 199, 44, 166, 41, 102, 228, 196, 90, 99, 240, 2, 119], "Verilen merkez çevresinde dönmeli.")
+    doğrula(gi.açıyla_döndür(r, 360).veri == r.veri, "Tam tur görüntüyü değiştirmemeli.")
+    doğrula(gi.açıyla_döndür(r, 180).veri == gi.çeyrek_döndür(r, 2).veri, "180 derece piksel kaybettirmemeli.")
+
+işlev test_bulaniklastir()
+    doğrula(gi.bulanıklaştır(_desen(), 0.8).veri == [37, 120, 130, 144, 83, 172, 146, 98, 167, 152, 156, 152, 211, 83, 115, 194,
+        81, 171, 149, 113, 89, 169, 177, 97, 123, 128, 167, 127, 168, 95, 97, 176, 145, 143, 152, 162, 155, 105, 168, 173,
+        140, 85, 180, 164, 147, 105, 138, 178], "Bulanıklık Pillow ile aynı olmalı.")
+    doğrula(gi.bulanıklaştır(_desen(), 0).veri == _desen().veri, "Sıfır yarıçap görüntüyü değiştirmemeli.")
+    doğrula(gi.bulanıklaştır(gi.görüntü(1, 1, 1, [77]), 50).veri == [77], "Yarıçap görüntüden büyük olabilir.")
+    doğrula(_hata_verir_mi(() => gi.bulanıklaştır(_rgb(), -1)), "Eksi yarıçap reddedilmeli.")
+
+işlev test_renk_ayari()
+    r = gi.kanal_dönüştür(_desen(), 3)
+    doğrula(gi.parlaklık_ayarla(r, 1.3).veri == [0, 62, 153, 88, 255, 137, 255, 255, 246, 255, 46, 148, 104, 255, 174, 26, 255, 255,
+        72, 156, 255, 244, 109, 2, 208, 187, 195, 255, 57, 179, 176, 52, 255, 182, 171, 189], "Parlaklık Pillow ile aynı olmalı.")
+    doğrula(gi.doygunluk_ayarla(_desen(), 1.7).veri == [0, 52, 171, 210, 9, 240, 73, 30, 248, 194, 177, 202, 255, 0, 120, 214,
+        16, 255, 108, 66, 0, 255, 255, 14, 17, 126, 255, 58, 245, 68, 0, 198, 167, 140, 150, 178, 255, 0, 157, 254,
+        168, 5, 255, 170, 142, 129, 153, 182], "Doygunluk Pillow ile aynı olmalı, alfa değişmemeli.")
+    doğrula(gi.parlaklık_ayarla(_rgba(), 1).veri == _rgba().veri, "Oran 1 görüntüyü değiştirmemeli.")
+    doğrula(_hata_verir_mi(() => gi.parlaklık_ayarla(r, -0.5)), "Eksi oran reddedilmeli.")
+
+işlev test_rgba_zemine_koy()
+    z = _desen()
+    gi.üstüne_koy(z, _desen(), 1, -1)
+    doğrula(z.veri == [0, 48, 118, 210, 77, 219, 127, 88, 218, 204, 194, 205, 189, 58, 138, 223, 80, 224, 134, 66, 157, 147, 152, 182,
+        228, 44, 138, 254, 151, 52, 160, 236, 160, 144, 150, 178, 228, 44, 138, 254, 136, 40, 222, 170, 140, 132, 146, 182],
+        "RGBA zeminde iki alfa Pillow gibi birleşmeli.")
+    b = gi.dolu_görüntü(2, 1, [0, 0, 0, 0])
+    gi.üstüne_koy(b, gi.görüntü(1, 1, 3, [7, 8, 9]), 1, 0)
+    doğrula(b.veri == [0, 0, 0, 0, 7, 8, 9, 255], "RGB görüntü opak sayılmalı.")
+
+işlev test_yapistir_ve_tasan_kesim()
+    z = gi.dolu_görüntü(3, 1, [1, 1, 1, 255])
+    gi.yapıştır(z, gi.görüntü(2, 1, 4, [5, 6, 7, 0, 8, 9, 10, 20]), 2, 0)
+    doğrula(z.veri == [1, 1, 1, 255, 1, 1, 1, 255, 5, 6, 7, 0], "yapıştır karıştırmadan yazmalı, taşanı atlamalı.")
+    gi.yapıştır(z, z, 50, 50)
+    doğrula(_hata_verir_mi(() => gi.yapıştır(_rgb(), _rgba(), 0, 0)), "Farklı kanal sayısı reddedilmeli.")
+    r = gi.kanal_dönüştür(_desen(), 3)
+    k = gi.kes(r, 2, 1, 6, 4, taşabilir: doğru)
+    doğrula(k.genişlik == 4 ve k.yükseklik == 3 ve k.veri == [56, 120, 206, 188, 84, 2, 0, 0, 0, 0, 0, 0, 136, 40, 222, 140, 132, 146,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "Taşan bölüm sıfır olmalı.")
+    doğrula(_hata_verir_mi(() => gi.kes(r, 2, 1, 6, 4)), "Taşma istenmedikçe reddedilmeli.")
+
+işlev test_esikli_kutu()
+    g = gi.görüntü(4, 1, 4, [9, 9, 9, 3, 9, 9, 9, 200, 9, 9, 9, 5, 9, 9, 9, 4])
+    doğrula(gi.sınır_kutusu(g) == [0, 0, 4, 1], "Eşik verilmezse sıfırdan büyük her alfa sayılmalı.")
+    doğrula(gi.sınır_kutusu(g, 4) == [1, 0, 3, 1], "Eşik ve altı boş sayılmalı.")
+    doğrula(gi.boşluğu_kes(g, 4).genişlik == 2 ve gi.sınır_kutusu(g, 200) == [], "Eşikli kırpma kutuya uymalı.")
+
+işlev test_bagli_bolge()
+    m = [1, 1, 0,
+         0, 1, 0,
+         1, 0, 0]
+    doğrula(gi.bağlı_bölge(m, 3, 3, 0, 0) == [1, 1, 0, 0, 1, 0, 0, 0, 0], "Köşegen komşuluk sayılmamalı.")
+    doğrula(gi.bağlı_bölge(m, 3, 3, 2, 0) == [0, 0, 1, 0, 0, 1, 0, 1, 1], "Sıfır değerli bölge de bulunmalı.")
+    doğrula(gi.bağlı_bölge(m, 3, 3, 3, 0) == [0, 0, 0, 0, 0, 0, 0, 0, 0], "Dışarıdaki nokta boş maske vermeli.")

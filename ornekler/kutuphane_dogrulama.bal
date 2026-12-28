@@ -249,6 +249,11 @@ gi_g = gi.görüntü(3, 2, 3, [255, 255, 255, 200, 40, 20, 255, 255, 255, 180, 6
 gi_b = gi.yeniden_boyutla(gi_g, 5, 3)
 gi_s = gi.beyaz_zemini_kaldır(gi_g)
 yaz("goruntu isleme:", gi_b.veri[0 : 6], gi.gri_yap(gi_g).veri, gi_s.genişlik, gi_s.yükseklik, gi_s.piksel(1, 0), gi.sınır_kutusu(gi_s))
+gi_t = gi.dolu_görüntü(4, 3, [10, 20, 30, 0])
+gi.üstüne_koy(gi_t, gi_s, 1, 0)
+gi.yapıştır(gi_t, gi_s, 2, 2)
+yaz("goruntu dondurme:", gi.açıyla_döndür(gi_g, 20).veri, gi.çeyrek_döndür(gi_g).veri[0 : 6], gi.yatay_çevir(gi_t).piksel(0, 2), gi.dikey_çevir(gi_t).piksel(2, 0))
+yaz("goruntu bulanik:", gi.bulanıklaştır(gi_g, 0.7).veri, gi.parlaklık_ayarla(gi_g, 1.25).veri[3 : 6], gi.doygunluk_ayarla(gi_g, 0.4).veri[3 : 6])
 
 # 25. sikistirma
 sk_ham = baytlar("Petek sıkıştırma doğrulaması! " * 6)

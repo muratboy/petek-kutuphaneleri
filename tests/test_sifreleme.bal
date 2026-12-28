@@ -63,6 +63,37 @@ işlev test_base64url_ve_hatalar()
         yakalandi = doğru
     doğrula(yakalandi, "Base64url '+'/'/' karakterlerini reddetmeli.")
 
+işlev test_sha256_blok_sinirlari()
+    # Beklenenler: Python hashlib; i. bayt (i * 7 + n) % 256
+    değişken beklenen = {
+        55: "81afe5b788dc2ce138ff83d9b20164db75a94d75d2b2432eea4a0ef605088c72",
+        56: "2aba54f0ac632420a2b502431408866e40e1d5e430df4cd822642c78ab2eb9c1",
+        63: "733d3d4ee79ee67145bf73da13588f6f235d37414fc64b14a2f00f1762792f5e",
+        64: "79322907b3e9d013d7dc2c2f256674dbf733045cde01df3539271c6f5605feb8",
+        65: "d85c007c6eb440f085afa2b84f6f2bce4658b240e9f62cb1364bf0485a57e720",
+        119: "6c87eedf096b345de205b702e5223b73b447a3207791ded3ea007ba15ed6736e",
+        120: "42500cf6a1e3936d6b9e0bcfe296d654b63255e525487d3634d0b15fde591c4d",
+        128: "489d55fea9a73af36b6dd0be7b4117d8e5683386d39544e8a44c99a87f368707"
+    }
+    her n, ozet içinde beklenen
+        değişken l = []
+        değişken i = 0
+        iken i < n
+            l.ekle((i * 7 + n) % 256)
+            i += 1
+        doğrula(sf.sha256_bayt(l) == ozet, "{n} baytlık SHA-256 yanlış.")
+
+işlev test_sha256_gecersiz_bayt()
+    # Geçersiz bayt tam blokta da son parçada da reddedilir
+    değişken dolu = [0 her _ için 1 .. 64 içinde]
+    her kotu içinde [[-1], [256], [1, 2, 300, 4], [-5] + dolu, dolu + [256]]
+        değişken yakalandi = yanlış
+        dene
+            sf.sha256_bayt(kotu)
+        yakala
+            yakalandi = doğru
+        doğrula(yakalandi, "0-255 dışındaki bayt reddedilmeli.")
+
 işlev test_sha256_vektorleri()
     # NIST FIPS 180-4 standart test vektörleri
     doğrula(sf.sha256("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "Boş SHA-256 yanlış.")

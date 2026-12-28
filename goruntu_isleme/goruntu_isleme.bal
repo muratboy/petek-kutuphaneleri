@@ -100,9 +100,13 @@ işlev gri_yap(g)
     gri_yap(görüntü(2, 1, 3, [255, 255, 255, 255, 0, 0])).veri == [255, 76]
 
 işlev üstüne_koy(zemin, g, x, y)
-    # `g` görüntüsünü alfasına göre zemin tuvaline karıştırır (zemini yerinde değiştirir); tuvalin dışı atlanır
-    eğer zemin.kanal != 3 veya (g.kanal != 3 ve g.kanal != 4) ise
-        hata_fırlat("'üstüne_koy' için zemin RGB, üstteki görüntü RGB ya da RGBA olmalı.")
+    # `g` görüntüsünü alfasına göre zemin tuvaline karıştırır (zemini yerinde değiştirir); tuvalin dışı atlanır.
+    # RGBA zeminde iki alfa birleşir (Porter-Duff "over").
+    eğer (zemin.kanal != 3 ve zemin.kanal != 4) veya (g.kanal != 3 ve g.kanal != 4) ise
+        hata_fırlat("'üstüne_koy' için iki görüntü de RGB ya da RGBA olmalı.")
+    eğer zemin.kanal == 4 ise
+        _alfayla_birleştir(zemin, g, x, y)
+        döndür
     değişken zv = zemin.veri
     değişken gv = g.veri
     değişken k = g.kanal
@@ -125,9 +129,63 @@ işlev üstüne_koy(zemin, g, x, y)
                 gx += 1
         gy += 1
 
-işlev sınır_kutusu(g)
+işlev _alfayla_birleştir(zemin, g, x, y)
+    # RGB ya da RGBA `g`'yi RGBA zemine işler; tam sayı yuvarlamaları Pillow'un alpha_composite'iyle aynıdır
+    değişken zv = zemin.veri
+    değişken gv = g.veri
+    değişken k = g.kanal
+    değişken gy = en_büyük(0, -y)
+    değişken gy_son = en_küçük(g.yükseklik, zemin.yükseklik - y)
+    gy < gy_son iken
+        değişken gx = en_büyük(0, -x)
+        değişken gx_son = en_küçük(g.genişlik, zemin.genişlik - x)
+        gx < gx_son iken
+            değişken p = (gy * g.genişlik + gx) * k
+            değişken h = ((y + gy) * zemin.genişlik + x + gx) * 4
+            değişken a = k == 4 ise gv[p + 3] yoksa 255
+            değişken za = zv[h + 3]
+            eğer a == 255 veya (a > 0 ve za == 0) ise
+                zv[h] = gv[p]
+                zv[h + 1] = gv[p + 1]
+                zv[h + 2] = gv[p + 2]
+                zv[h + 3] = a
+            değilse eğer a > 0 ise
+                değişken pay = a * 255 + za * (255 - a)
+                değişken üst_pay = a * 8323200 // pay
+                değişken alt_pay = 32640 - üst_pay
+                değişken c = 0
+                c < 3 iken
+                    değişken t = gv[p + c] * üst_pay + zv[h + c] * alt_pay + 16384
+                    zv[h + c] = (t // 256 + t) // 32768
+                    c += 1
+                pay += 128
+                zv[h + 3] = (pay // 256 + pay) // 256
+            gx += 1
+        gy += 1
+
+işlev yapıştır(zemin, g, x, y)
+    # `g`'nin piksellerini alfasıyla birlikte, karıştırmadan zemine yazar (yerinde); tuvalin dışı atlanır
+    eğer zemin.kanal != g.kanal ise
+        hata_fırlat("'yapıştır' için iki görüntünün kanal sayısı aynı olmalı.")
+    değişken zv = zemin.veri
+    değişken gv = g.veri
+    değişken k = g.kanal
+    değişken gx = en_büyük(0, -x)
+    değişken boy = (en_küçük(g.genişlik, zemin.genişlik - x) - gx) * k
+    değişken gy = en_büyük(0, -y)
+    değişken gy_son = en_küçük(g.yükseklik, zemin.yükseklik - y)
+    gy < gy_son iken
+        değişken p = (gy * g.genişlik + gx) * k
+        değişken h = ((y + gy) * zemin.genişlik + x + gx) * k
+        değişken i = 0
+        i < boy iken
+            zv[h + i] = gv[p + i]
+            i += 1
+        gy += 1
+
+işlev sınır_kutusu(g, eşik = 0)
     # Boş olmayan alan: [sol, üst, sağ, alt] (sağ ve alt hariç). RGBA'da yalnız alfaya bakılır.
-    # Görüntü tümüyle boşsa boş liste döner.
+    # Değeri `eşik`ten büyük olan piksel doludur. Görüntü tümüyle boşsa boş liste döner.
     değişken w = g.genişlik
     değişken h = g.yükseklik
     değişken k = g.kanal
@@ -143,9 +201,9 @@ işlev sınır_kutusu(g)
         değişken x = 0
         x < w iken
             değişken i = satır + x * k
-            değişken dolu = v[i + k - 1] != 0
+            değişken dolu = v[i + k - 1] > eşik
             eğer k == 3 ve değil dolu ise
-                dolu = v[i] != 0 veya v[i + 1] != 0
+                dolu = v[i] > eşik veya v[i + 1] > eşik
             eğer dolu ise
                 ilk = x
                 kır
@@ -159,9 +217,9 @@ işlev sınır_kutusu(g)
             x = w - 1
             x >= sağ iken
                 değişken i = satır + x * k
-                değişken dolu = v[i + k - 1] != 0
+                değişken dolu = v[i + k - 1] > eşik
                 eğer k == 3 ve değil dolu ise
-                    dolu = v[i] != 0 veya v[i + 1] != 0
+                    dolu = v[i] > eşik veya v[i + 1] > eşik
                 eğer dolu ise
                     sağ = x + 1
                     kır
@@ -171,8 +229,14 @@ işlev sınır_kutusu(g)
         döndür []
     döndür [sol, üst, sağ, alt]
 
-işlev kes(g, sol, üst, sağ, alt)
-    # [sol, sağ) × [üst, alt) dikdörtgenini yeni görüntü olarak verir
+işlev kes(g, sol, üst, sağ, alt, taşabilir = yanlış)
+    # [sol, sağ) × [üst, alt) dikdörtgenini yeni görüntü olarak verir.
+    # taşabilir: doğru → görüntünün dışına taşan bölüm 0 (siyah, RGBA'da saydam) olur
+    eğer taşabilir ve sol < sağ ve üst < alt ise
+        değişken boş_veri = [0 her _ için 1 .. (sağ - sol) * (alt - üst) * g.kanal içinde]
+        değişken tuval = Görüntü(sağ - sol, alt - üst, g.kanal, boş_veri)
+        yapıştır(tuval, g, -sol, -üst)
+        döndür tuval
     eğer sol < 0 veya üst < 0 veya sağ > g.genişlik veya alt > g.yükseklik veya sol >= sağ veya üst >= alt ise
         hata_fırlat("'kes' dikdörtgeni görüntünün dışına taşıyor ya da boş: {sol}, {üst}, {sağ}, {alt} (görüntü {g.genişlik}×{g.yükseklik}).")
     değişken k = g.kanal
@@ -188,14 +252,266 @@ işlev kes(g, sol, üst, sağ, alt)
         y += 1
     döndür Görüntü(sağ - sol, alt - üst, k, veri)
 
-işlev boşluğu_kes(g)
-    # Görüntüyü boş olmayan alanına kırpar; tümüyle boş görüntüyü olduğu gibi verir
-    değişken kutu = sınır_kutusu(g)
+işlev boşluğu_kes(g, eşik = 0)
+    # Görüntüyü boş olmayan (değeri `eşik`ten büyük) alanına kırpar; tümüyle boş görüntüyü olduğu gibi verir
+    değişken kutu = sınır_kutusu(g, eşik)
     eğer uzunluk(kutu) == 0 ise
         döndür g
     eğer kutu[0] == 0 ve kutu[1] == 0 ve kutu[2] == g.genişlik ve kutu[3] == g.yükseklik ise
         döndür g
     döndür kes(g, kutu[0], kutu[1], kutu[2], kutu[3])
+
+# --- Çevirme ve döndürme ---
+
+işlev _yeniden_diz(g, genişlik, yükseklik, ilk, x_adımı, y_adımı)
+    # Yeni görüntünün (x, y) pikseli, kaynağın `ilk + x * x_adımı + y * y_adımı` sıralı pikselidir
+    değişken v = g.veri
+    değişken k = g.kanal
+    değişken veri = []
+    değişken y = 0
+    y < yükseklik iken
+        değişken i = (ilk + y * y_adımı) * k
+        değişken x = 0
+        x < genişlik iken
+            değişken c = 0
+            c < k iken
+                veri.ekle(v[i + c])
+                c += 1
+            i += x_adımı * k
+            x += 1
+        y += 1
+    döndür Görüntü(genişlik, yükseklik, k, veri)
+
+işlev yatay_çevir(g)
+    # Sağı ve solu yer değiştirir (ayna görüntüsü)
+    döndür _yeniden_diz(g, g.genişlik, g.yükseklik, g.genişlik - 1, -1, g.genişlik)
+örnekler:
+    yatay_çevir(görüntü(3, 1, 1, [1, 2, 3])).veri == [3, 2, 1]
+
+işlev dikey_çevir(g)
+    # Üstü ve altı yer değiştirir
+    döndür _yeniden_diz(g, g.genişlik, g.yükseklik, (g.yükseklik - 1) * g.genişlik, 1, -g.genişlik)
+örnekler:
+    dikey_çevir(görüntü(1, 3, 1, [1, 2, 3])).veri == [3, 2, 1]
+
+işlev çeyrek_döndür(g, kez = 1)
+    # Saat yönünün tersine `kez` × 90 derece döndürür (eksi değer saat yönünde); piksel kaybı olmaz
+    değişken w = g.genişlik
+    değişken h = g.yükseklik
+    değişken tur = kez % 4
+    eğer tur == 1 ise
+        döndür _yeniden_diz(g, h, w, w - 1, w, -1)
+    eğer tur == 2 ise
+        döndür _yeniden_diz(g, w, h, w * h - 1, -1, -w)
+    eğer tur == 3 ise
+        döndür _yeniden_diz(g, h, w, (h - 1) * w, -w, 1)
+    döndür Görüntü(w, h, g.kanal, g.veri[:])
+örnekler:
+    çeyrek_döndür(görüntü(2, 1, 1, [1, 2])).veri == [2, 1]
+
+işlev _yuvarla15(x)
+    # 15 ondalık basamağa, yarımda çifte yuvarlar (Python'un round'u)
+    değişken m = (x < 0.0 ise -x yoksa x) * 1000000000000000.0
+    değişken t = taban(m)
+    değişken kalan = m - t
+    eğer kalan > 0.5 veya (kalan == 0.5 ve t % 2 == 1) ise
+        t += 1
+    döndür (x < 0.0 ise -t yoksa t) / 1000000000000000.0
+
+işlev _kübik(v1, v2, v3, v4, d)
+    döndür v2 + d * (v3 - v1 + d * (2.0 * (v1 - v2) + v3 - v4 + d * (v2 - v1 - v3 + v4)))
+
+işlev açıyla_döndür(g, açı, merkez_x = boş, merkez_y = boş)
+    # Saat yönünün tersine `açı` derece döndürür (bikübik); boyut değişmez, açılan köşeler 0 (RGBA'da saydam) olur.
+    # Merkez verilmezse görüntünün ortasıdır.
+    değişken w = g.genişlik
+    değişken h = g.yükseklik
+    değişken k = g.kanal
+    değişken derece = açı % 360
+    eğer merkez_x == boş ve merkez_y == boş ise
+        eğer derece == 0 veya derece == 180 veya (w == h ve (derece == 90 veya derece == 270)) ise
+            döndür çeyrek_döndür(g, taban(derece / 90))
+    değişken mx = merkez_x boşsa w / 2.0
+    değişken my = merkez_y boşsa h / 2.0
+    değişken ca = _yuvarla15(kosinüs(derece))
+    değişken sa = -_yuvarla15(sinüs(derece))
+    değişken kx = ca * -mx + sa * -my + mx
+    değişken ky = -sa * -mx + ca * -my + my
+    değişken v = k == 4 ise _alfa_ile_çarp(g.veri) yoksa g.veri
+    değişken satır_boyu = w * k
+    değişken veri = []
+    değişken y = 0
+    y < h iken
+        değişken x = 0
+        x < w iken
+            değişken xk = ca * (x + 0.5) + sa * (y + 0.5) + kx
+            değişken yk = -sa * (x + 0.5) + ca * (y + 0.5) + ky
+            eğer xk < 0.0 veya xk >= w veya yk < 0.0 veya yk >= h ise
+                değişken c = 0
+                c < k iken
+                    veri.ekle(0)
+                    c += 1
+            değilse
+                xk -= 0.5
+                yk -= 0.5
+                değişken x0 = taban(xk)
+                değişken y0 = taban(yk)
+                değişken dx = xk - x0
+                değişken dy = yk - y0
+                değişken s1 = en_büyük(x0 - 1, 0) * k
+                değişken s2 = en_büyük(x0, 0) * k
+                değişken s3 = en_küçük(x0 + 1, w - 1) * k
+                değişken s4 = en_küçük(x0 + 2, w - 1) * k
+                değişken r1 = en_büyük(y0 - 1, 0) * satır_boyu
+                değişken r2 = en_büyük(y0, 0) * satır_boyu
+                değişken r3 = en_küçük(y0 + 1, h - 1) * satır_boyu
+                değişken r4 = en_küçük(y0 + 2, h - 1) * satır_boyu
+                değişken c = 0
+                c < k iken
+                    değişken a1 = _kübik(v[r1 + s1 + c], v[r1 + s2 + c], v[r1 + s3 + c], v[r1 + s4 + c], dx)
+                    değişken a2 = _kübik(v[r2 + s1 + c], v[r2 + s2 + c], v[r2 + s3 + c], v[r2 + s4 + c], dx)
+                    değişken a3 = _kübik(v[r3 + s1 + c], v[r3 + s2 + c], v[r3 + s3 + c], v[r3 + s4 + c], dx)
+                    değişken a4 = _kübik(v[r4 + s1 + c], v[r4 + s2 + c], v[r4 + s3 + c], v[r4 + s4 + c], dx)
+                    değişken t = _kübik(a1, a2, a3, a4, dy)
+                    veri.ekle(t <= 0.0 ise 0 yoksa (t >= 255.0 ise 255 yoksa taban(t)))
+                    c += 1
+            x += 1
+        y += 1
+    eğer k == 4 ise
+        _alfaya_böl(veri)
+    döndür Görüntü(w, h, k, veri)
+
+# --- Bulanıklaştırma ve renk ayarı (Pillow gibi 32 bitlik kayan noktayla) ---
+
+işlev _f32(x)
+    # Sayıyı 32 bitlik kayan noktalı sayıya (24 bit) yuvarlar
+    eğer x == 0 ise
+        döndür 0.0
+    değişken a = (x < 0 ise -x yoksa x) + 0.0
+    değişken ölçek = 1.0
+    a * ölçek < 8388608.0 iken
+        ölçek = ölçek * 2.0
+    a * ölçek >= 16777216.0 iken
+        ölçek = ölçek * 0.5
+    değişken m = a * ölçek
+    değişken t = taban(m)
+    değişken kalan = m - t
+    eğer kalan > 0.5 veya (kalan == 0.5 ve t % 2 == 1) ise
+        t += 1
+    döndür (x < 0 ise -t yoksa t) / ölçek
+
+işlev _kutu_süz(v, w, h, k, n, iç_pay, uç_pay)
+    # Yatay kutu süzgeci: 2n + 1 piksel tam, iki uçtaki birer piksel `uç_pay` ağırlıklı; kenar pikseli dışa uzar
+    değişken çıktı = [0 her _ için 1 .. uzunluk(v) içinde]
+    değişken kayma = (n + 1) * k
+    değişken satır = 0
+    satır < h iken
+        değişken c = 0
+        c < k iken
+            değişken baş = satır * w * k + c
+            değişken son = baş + (w - 1) * k
+            değişken sol = v[baş]
+            değişken sağ = v[son]
+            değişken toplam_iç = sol * (n + 1)
+            değişken j = 1
+            j <= n iken
+                eğer j >= w - 1 ise
+                    toplam_iç += sağ * (n - j + 1)
+                    kır
+                toplam_iç += v[baş + j * k]
+                j += 1
+            değişken i = baş
+            i <= son iken
+                değişken önce = i - kayma < baş ise sol yoksa v[i - kayma]
+                değişken sonra = i + kayma > son ise sağ yoksa v[i + kayma]
+                çıktı[i] = (toplam_iç * iç_pay + (önce + sonra) * uç_pay + 8388608) // 16777216
+                toplam_iç += sonra - (i - kayma + k < baş ise sol yoksa v[i - kayma + k])
+                i += k
+            c += 1
+        satır += 1
+    döndür çıktı
+
+işlev _satır_sütun_değiş(v, w, h, k)
+    değişken çıktı = []
+    değişken x = 0
+    x < w iken
+        değişken y = 0
+        y < h iken
+            değişken i = (y * w + x) * k
+            değişken c = 0
+            c < k iken
+                çıktı.ekle(v[i + c])
+                c += 1
+            y += 1
+        x += 1
+    döndür çıktı
+
+işlev bulanıklaştır(g, yarıçap)
+    # Gauss bulanıklığı; `yarıçap` standart sapmadır. Süre yarıçaptan bağımsızdır (üç kutu süzgeci).
+    eğer yarıçap < 0 ise
+        hata_fırlat("'bulanıklaştır' için yarıçap eksi olamaz.")
+    değişken w = g.genişlik
+    değişken h = g.yükseklik
+    değişken k = g.kanal
+    eğer yarıçap == 0 ise
+        döndür Görüntü(w, h, k, g.veri[:])
+    değişken r = _f32(yarıçap)
+    değişken s2 = _f32(_f32(r * r) / 3)
+    değişken n = taban((_f32(karekök(12.0 * s2 + 1.0)) - 1.0) / 2.0)
+    değişken pay = _f32((2 * n + 1) * _f32(n * (n + 1) - _f32(3 * s2)))
+    değişken payda = _f32(6 * _f32(s2 - (n + 1) * (n + 1)))
+    değişken kutu = _f32(n + _f32(pay / payda))
+    n = taban(kutu)
+    değişken iç_pay = taban(_f32(16777216 / _f32(_f32(kutu * 2) + 1)))
+    değişken uç_pay = (16777216 - (2 * n + 1) * iç_pay) // 2
+    değişken v = g.veri
+    3 kez tekrarla
+        v = _kutu_süz(v, w, h, k, n, iç_pay, uç_pay)
+    v = _satır_sütun_değiş(v, w, h, k)
+    3 kez tekrarla
+        v = _kutu_süz(v, h, w, k, n, iç_pay, uç_pay)
+    döndür Görüntü(w, h, k, _satır_sütun_değiş(v, h, w, k))
+
+işlev _karışım(taban_değer, değer, oran)
+    # taban + oran * (değer - taban), 0..255'e kırpılmış
+    değişken t = taban_değer + _f32(oran * (değer - taban_değer))
+    eğer t <= 0 ise
+        döndür 0
+    eğer t >= 255 ise
+        döndür 255
+    değişken alt = taban(t)
+    # Tam sayının hemen altında kalan toplam 32 bitte yukarı yuvarlanabilir
+    döndür t - alt > 0.9999 ise taban(_f32(t)) yoksa alt
+
+işlev _renk_ayarla(g, oran, griye_göre)
+    eğer oran < 0 ise
+        hata_fırlat("Parlaklık ve doygunluk oranı eksi olamaz.")
+    değişken o = _f32(oran)
+    değişken v = g.veri
+    değişken k = g.kanal
+    değişken gri = griye_göre ise gri_yap(g).veri yoksa []
+    değişken veri = []
+    değişken n = g.genişlik * g.yükseklik
+    değişken i = 0
+    i < n iken
+        değişken esas = griye_göre ise gri[i] yoksa 0
+        değişken c = 0
+        c < k iken
+            değişken değer = v[i * k + c]
+            veri.ekle(c == 3 ise değer yoksa _karışım(esas, değer, o))
+            c += 1
+        i += 1
+    döndür Görüntü(g.genişlik, g.yükseklik, k, veri)
+
+işlev parlaklık_ayarla(g, oran)
+    # oran 0 siyah, 1 özgün görüntü, 1'den büyüğü daha parlak; alfa değişmez
+    döndür _renk_ayarla(g, oran, yanlış)
+örnekler:
+    parlaklık_ayarla(görüntü(1, 1, 3, [100, 200, 3]), 1.5).veri == [150, 255, 4]
+
+işlev doygunluk_ayarla(g, oran)
+    # oran 0 gri tonlu, 1 özgün görüntü, 1'den büyüğü daha canlı; alfa değişmez
+    döndür _renk_ayarla(g, oran, doğru)
 
 # --- Yeniden boyutlandırma (Pillow'un sabit noktalı 8 bitlik yöntemi) ---
 
@@ -440,6 +756,37 @@ işlev kenar_dolgusu(maske, genişlik, yükseklik)
     döndür sonuç
 örnekler:
     kenar_dolgusu([1, 0, 0, 0, 1, 0, 0, 0, 0], 3, 3) == [1, 0, 0, 0, 0, 0, 0, 0, 0]
+
+işlev bağlı_bölge(maske, genişlik, yükseklik, x, y)
+    # (x, y) ile aynı değerdeki, ona 4 komşulukla bağlı pikseller 1, ötekiler 0; nokta dışarıdaysa hepsi 0
+    değişken n = genişlik * yükseklik
+    değişken sonuç = [0 her _ için 1 .. n içinde]
+    eğer x < 0 veya y < 0 veya x >= genişlik veya y >= yükseklik ise
+        döndür sonuç
+    değişken aranan = maske[y * genişlik + x]
+    değişken yığın = [y * genişlik + x]
+    sonuç[y * genişlik + x] = 1
+    değişken sıra = 0
+    sıra < uzunluk(yığın) iken
+        değişken i = yığın[sıra]
+        sıra += 1
+        değişken sütun = i % genişlik
+        eğer sütun > 0 ise
+            _bölgeye_kat(maske, sonuç, yığın, i - 1, aranan)
+        eğer sütun < genişlik - 1 ise
+            _bölgeye_kat(maske, sonuç, yığın, i + 1, aranan)
+        eğer i >= genişlik ise
+            _bölgeye_kat(maske, sonuç, yığın, i - genişlik, aranan)
+        eğer i < n - genişlik ise
+            _bölgeye_kat(maske, sonuç, yığın, i + genişlik, aranan)
+    döndür sonuç
+örnekler:
+    bağlı_bölge([1, 1, 0, 0, 0, 1], 3, 2, 0, 0) == [1, 1, 0, 0, 0, 0]
+
+işlev _bölgeye_kat(maske, sonuç, yığın, i, aranan)
+    eğer sonuç[i] == 0 ve maske[i] == aranan ise
+        sonuç[i] = 1
+        yığın.ekle(i)
 
 işlev genişlet(maske, genişlik, yükseklik, yarıçap = 1)
     # Maskeyi 4 komşulukla `yarıçap` kez büyütür
