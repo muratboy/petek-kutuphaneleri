@@ -1,8 +1,9 @@
-# Tüm 28 kütüphanenin (rastgele, fizik2d, zamanlayici, durum_makinesi, kayit, izgara2d,
+# Tüm 35 kütüphanenin (rastgele, fizik2d, zamanlayici, durum_makinesi, kayit, izgara2d,
 # olay_veriyolu, metin_araclari, istatistik, veri_yapilari, renk, tarih_saat, matris,
 # graf, geometri2d, ifade_cozucu, dogrulama, komut_satiri, sifreleme, csv_araclari,
 # json_araclari, desen_esleme, goruntu_olcum, goruntu_isleme, sikistirma, png,
-# fourier, ses_isleme)
+# fourier, ses_isleme, yol_araclari, ayar_dosyasi, url_araclari, zip, metin_farki,
+# markdown, svg_cizim)
 # Petek motorlarında eşlik doğrulaması
 kullan "rastgele" r olarak
 kullan "fizik2d" f olarak
@@ -32,6 +33,13 @@ kullan "sikistirma" sk olarak
 kullan "png" pg olarak
 kullan "fourier" fr olarak
 kullan "ses_isleme" si olarak
+kullan "yol_araclari" yl olarak
+kullan "ayar_dosyasi" ay olarak
+kullan "url_araclari" ua olarak
+kullan "zip" zp olarak
+kullan "metin_farki" mf olarak
+kullan "markdown" md olarak
+kullan "svg_cizim" svg olarak
 
 # 1. rastgele
 u0 = r.Üreteç()
@@ -284,3 +292,43 @@ si_b = si.wav_kodla(si_y, "s24")
 yaz("ses:", yuvarla(si.ses_yüksekliği(si_s), 6), yuvarla(si_g, 6), yuvarla(si.tepe_db(si_y), 6), uzunluk(si_b), sf.crc32_bayt(si_b), si.wav_çöz(si_b).örnek_sayısı())
 si_d = si.döngü_kur(si_s, 400, 1203, 100, 5)
 yaz("ses dongu:", si_d.kayma, si_d.ses.örnek_sayısı(), yuvarla(si.sarma_oranı(si_d.ses), 6), yuvarla(si.dikiş_hatası(si_d.ses)[1], 6), sf.crc32_bayt(si.wav_kodla(si.döngüyü_esnet(si_d.ses, 810), "s16")))
+
+# 29. yol_araclari
+yaz("yol:", yl.yol_birleştir(["proje", "alt", "../rapor.md"]), yl.uzantı_değiştir("a/not.md", "html"), yl.göreli_yol("/a/b/c.txt", "/a/x"), yl.altında_mı("/var/www/../etc", "/var/www"), yl.kalıp_eşle("a/b/ana.bal", "**/*.bal"))
+
+# 30. ayar_dosyasi
+ay_ini = ay.ini_çöz("[sunucu]\nkapi = 8080\netkin = evet\netiketler = web, api\n")
+ay_env = ay.env_çöz("AD=petek\nURL=\"https://${{AD}}.dev/${{MOD:-canli}}\"\n")
+yaz("ayar:", ay_ini.tam_al("sunucu", "kapi"), ay_ini.mantık_al("sunucu", "etkin"), ay_ini.liste_al("sunucu", "etiketler"), ay_env["URL"])
+
+# 31. url_araclari
+ua_u = ua.url_ayrıştır("HTTPS://API.ORNEK.COM:8443/v1/ara?q=t%C3%BCrk%C3%A7e+bal&s=2#ust")
+ua_r = ua.Yönlendirici()
+ua_r.get("/urun/:id", "detay")
+ua_r.get("/dosya/*yol", "indir")
+ua_e = ua_r.eşle("GET", "/urun/42")
+yaz("url:", ua_u.köken(), ua_u.sorgu_sözlük()["q"], ua.url_birleştir("https://ornek.com/a/b/c", "../d"), ua_e.bulundu, ua_e.ad, ua_e.parametreler["id"])
+
+# 32. zip
+zp_a = zp.ZipArşiv()
+zp_a.açıklama = "Doğrulama"
+zp_a.ekle_metin("belgeler/not.txt", "Petek ZIP testi! " * 6)
+zp_a.ekle_bayt("veri.bin", [10, 20, 30, 40], düzey: 0)
+zp_bayt = zp_a.kodla()
+zp_geri = zp.zip_çöz(zp_bayt)
+yaz("zip:", uzunluk(zp_bayt), sf.crc32_bayt(zp_bayt), zp_geri.listele(), zp_geri.oku_metin("belgeler/not.txt") == "Petek ZIP testi! " * 6, zp_geri.oku_bayt("veri.bin"))
+
+# 33. metin_farki
+mf_eski = "bir\niki\nüç\ndört\n"
+mf_yeni = "bir\nİKİ\nüç\nbeş\n"
+mf_yama = mf.birleşik_fark(mf_eski, mf_yeni, bağlam: 1)
+yaz("fark:", yuvarla(mf.benzerlik_oranı(mf_eski, mf_yeni), 4), mf.yama_uygula(mf_eski, mf_yama) == mf_yeni)
+
+# 34. markdown
+md_b = md.belge_çöz("# Başlık\n\n**Kalın** ve [bağlantı](https://petek.dev) ve [x](javascript:alert(1)).\n")
+yaz("markdown:", md_b.başlıklar[0].kimlik, uzunluk(md_b.bağlantılar), sf.crc32(md_b.html), değil içerir_mi(md_b.html, "javascript:"))
+
+# 35. svg_cizim
+svg_c = svg.çubuk_grafik(["Oca", "Şub", "Mar"], [10, 25, 18], başlık: "Özet")
+svg_p = svg.pasta_grafik(["A", "B"], [70, 30])
+yaz("svg:", uzunluk(svg_c), sf.crc32(svg_c), uzunluk(svg_p), sf.crc32(svg_p))

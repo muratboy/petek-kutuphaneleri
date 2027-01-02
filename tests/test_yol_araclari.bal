@@ -1,0 +1,88 @@
+kullan "yol_araclari" yol olarak
+
+işlev _hata_verir_mi(is)
+    dene
+        is()
+    yakala h
+        doğrula(değil içerir_mi(h, "Beklenmeyen iç hata"), "İç hata olmamalı: " + h)
+        döndür doğru
+    döndür yanlış
+
+işlev test_yol_islemleri()
+    doğrula(yol.mutlak_mı("/a/b") ve değil yol.mutlak_mı("a/b"), "mutlak_mı doğru çalışmalı.")
+    doğrula(yol.normalleştir("") == ".", "Boş yol '.' olmalı.")
+    doğrula(yol.normalleştir("a\\b\\..\\c\\.\\d.txt") == "a/c/d.txt", "Ters eğik ve '..' temizlenmeli.")
+    doğrula(yol.normalleştir("/a//b/../../c/") == "/c", "Mutlak yol kökü aşmamalı.")
+    doğrula(yol.normalleştir("../a/../..") == "../..", "Göreli üst dizinler korunmalı.")
+    doğrula(yol.yol_birleştir(["proje", "kaynak", "ana.bal"]) == "proje/kaynak/ana.bal", "Parçalar birleşmeli.")
+    doğrula(yol.yol_birleştir(["/srv", "veri/", "../ayar.ini"]) == "/srv/ayar.ini", "Üst dizin sadeleşmeli.")
+    doğrula(yol.yol_birleştir(["a/b", "/mutlak/c"]) == "/mutlak/c", "Mutlak parça önceki yolu sıfırlamalı.")
+
+    doğrula(yol.dizin_adı("a/b/c.txt") == "a/b", "dizin_adı üst klasörü vermeli.")
+    doğrula(yol.dizin_adı("/dosya.txt") == "/", "Kök altındaki dosyanın dizini '/' olmalı.")
+    doğrula(yol.dizin_adı("dosya.txt") == "", "Tek parçalı yolun dizini boş olmalı.")
+    doğrula(yol.dosya_adı("a/b/c.txt") == "c.txt" ve yol.dosya_adı("a/b/") == "b", "dosya_adı doğru çalışmalı.")
+    doğrula(yol.dosya_adı("/") == "", "Kök dosya_adı boş olmalı.")
+
+    doğrula(yol.uzantı("arsiv.tar.gz") == ".gz", "Son uzantı dönmeli.")
+    doğrula(yol.uzantı(".gitignore") == "", "Gizli dosya adı uzantı sayılmamalı.")
+    doğrula(yol.uzantı("surum.1/belge") == "", "Klasördeki nokta uzantı sayılmamalı.")
+    doğrula(yol.kök_ad("a/b/rapor.md") == "rapor" ve yol.kök_ad(".gizli") == ".gizli", "kök_ad doğru çalışmalı.")
+    doğrula(yol.uzantısız("a/b/rapor.txt") == "a/b/rapor", "uzantısız doğru çalışmalı.")
+    doğrula(yol.uzantı_değiştir("a/rapor.md", "html") == "a/rapor.html", "uzantı_değiştir noktayı eklemeli.")
+    doğrula(yol.uzantı_değiştir("a/rapor.md", ".pdf") == "a/rapor.pdf", "uzantı_değiştir noktalıyı kabul etmeli.")
+    doğrula(yol.uzantı_değiştir("a/rapor.md", "") == "a/rapor", "Boş uzantı uzantıyı kaldırmalı.")
+    doğrula(yol.parçala("/a/b/c") == ["/", "a", "b", "c"], "Mutlak parçala doğru olmalı.")
+    doğrula(yol.parçala("x/y") == ["x", "y"], "Göreli parçala doğru olmalı.")
+
+işlev test_goreli_ve_guvenlik()
+    doğrula(yol.göreli_yol("/a/b/c/d.txt", "/a/b") == "c/d.txt", "Alt yol göreli hesaplanmalı.")
+    doğrula(yol.göreli_yol("/a/x.txt", "/a/b/c") == "../../x.txt", "Üst dizin çıkışı hesaplanmalı.")
+    doğrula(yol.göreli_yol("a/b", "a/b") == ".", "Aynı yol '.' olmalı.")
+    doğrula(_hata_verir_mi(() => yol.göreli_yol("/a/b", "a/b")), "Mutlak ve göreli karışımı hata vermeli.")
+
+    doğrula(yol.altında_mı("/var/www/2026/resim.png", "/var/www"), "Rakamlı alt dosya onaylanmalı.")
+    doğrula(yol.altında_mı("/var/www", "/var/www"), "Kökün kendisi onaylanmalı.")
+    doğrula(değil yol.altında_mı("/var/www/../etc/passwd", "/var/www"), "Yol kaçışı engellenmeli.")
+    doğrula(değil yol.altında_mı("/var/www2/a", "/var/www"), "Önek benzerliği tuzağı engellenmeli.")
+    doğrula(değil yol.altında_mı("/var/www/a" + bayttan_metin([0]) + "b", "/var/www"), "NUL baytı engellenmeli.")
+    doğrula(yol.altında_mı("alt/dosya.txt", "."), "Göreli alt yol onaylanmalı.")
+    doğrula(değil yol.altında_mı("../gizli", "."), "Göreli kaçış engellenmeli.")
+
+işlev test_glob_desen_esleme()
+    doğrula(yol.kalıp_eşle("ana.bal", "*.bal"), "Tek yıldız dosya adıyla eşleşmeli.")
+    doğrula(değil yol.kalıp_eşle("alt/ana.bal", "*.bal"), "Tek yıldız '/' atlamamalı.")
+    doğrula(yol.kalıp_eşle("ana.bal", "**/*.bal"), "'**/' sıfır klasörle eşleşmeli.")
+    doğrula(yol.kalıp_eşle("a/b/c/ana.bal", "**/*.bal"), "'**/' çok katmanlı klasörle eşleşmeli.")
+    doğrula(yol.kalıp_eşle("rapor_1.csv", "rapor_?.csv"), "'?' tek karakter eşlemeli.")
+    doğrula(değil yol.kalıp_eşle("rapor_12.csv", "rapor_?.csv"), "'?' iki karakter eşlememeli.")
+    doğrula(yol.kalıp_eşle("dosya5.txt", "dosya[0-9].txt"), "Karakter aralığı eşleşmeli.")
+    doğrula(değil yol.kalıp_eşle("dosyaa.txt", "dosya[0-9].txt"), "Aralık dışı karakter reddedilmeli.")
+    doğrula(yol.kalıp_eşle("dosyaa.txt", "dosya[!0-9].txt"), "Ters sınıf eşleşmeli.")
+    doğrula(yol.kalıp_eşle("a*b.txt", "a\\*b.txt"), "Kaçışlı yıldız düz eşleşmeli.")
+    doğrula(değil yol.kalıp_eşle("axb.txt", "a\\*b.txt"), "Kaçışlı yıldız joker olmamalı.")
+    doğrula(yol.kalıp_eşle("örnek/çalışma.bal", "örnek/*.bal"), "Türkçe karakterli glob eşleşmeli.")
+
+işlev test_dosya_sistemi_yardimcilari()
+    kok = "/tmp/petek_yol_test_" + metin(taban(zaman_damgası() * 1000))
+    d1 = yol.yol_birleştir([kok, "a.bal"])
+    d2 = yol.yol_birleştir([kok, "alt", "b.bal"])
+    d3 = yol.yol_birleştir([kok, "alt", "not.txt"])
+    yol.güvenli_yaz(d1, "bir")
+    yol.güvenli_yaz(d2, "iki")
+    yol.güvenli_bayt_yaz(d3, [65, 66, 67])
+
+    doğrula(yol.klasör_mü(kok) ve yol.klasör_mü(yol.yol_birleştir([kok, "alt"])), "klasör_mü klasörleri tanımalı.")
+    doğrula(değil yol.klasör_mü(d1) ve değil yol.klasör_mü(kok + "/yok"), "klasör_mü dosya ve olmayan yol için yanlış olmalı.")
+    doğrula(dosya_oku(d2) == "iki" ve dosya_bayt_oku(d3) == [65, 66, 67], "Güvenli yazma içerikleri korunmalı.")
+
+    bal_dosyalari = yol.dosyaları_gez(kok, "*.bal")
+    doğrula(bal_dosyalari == [d1, d2], "Özyinelemeli '*.bal' taraması sıralı dönmeli.")
+    sadece_ust = yol.dosyaları_gez(kok, "*.bal", alt_klasörler: yanlış)
+    doğrula(sadece_ust == [d1], "alt_klasörler: yanlış yalnız üst klasörü taramalı.")
+    doğrula(yol.klasörleri_gez(kok) == [yol.yol_birleştir([kok, "alt"])], "klasörleri_gez alt klasörü bulmalı.")
+
+    dosya_sil(d1)
+    dosya_sil(d2)
+    dosya_sil(d3)
+    doğrula(_hata_verir_mi(() => yol.dosyaları_gez("/tmp/petek_olmayan_klasor_999")), "Olmayan klasör hata vermeli.")
